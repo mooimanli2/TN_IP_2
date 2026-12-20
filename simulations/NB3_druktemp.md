@@ -222,9 +222,15 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
-    return temp
+    if not particles:
+        return 0.0
+
+    f = 2 
+    k = 1.380649e-23  
+
+    mean_kin_energy = np.mean([np.sum(d.kin_energy()) for d in particles])
+    temp = (2.0 * mean_kin_energy) / (f * k)
+    return float(temp)
 ```
 
 <!-- #region tags=[] -->
@@ -245,12 +251,15 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
+    temperature[i] = temperature(particles)
+    
     # vastleggen van temperatuur per tijdstap
     ### YOUR CODE HERE ###
 
 plt.figure()
 plt.xlabel('Time')
 plt.ylabel('Temperature')
+plt.plot(times, temperatures, '.')
 # plotten van tijd tegen temperatuur
 ### YOUR CODE HERE ###
 plt.show()
