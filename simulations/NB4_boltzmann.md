@@ -166,6 +166,12 @@ def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
     ### YOUR CODE HERE ###
+    for i in range(N): 
+        vx = 0.0
+        vy = np.random.choice([-1,1])*V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[vx,vy], r=pos, R=RADIUS))
+        
 ```
 
 
@@ -176,11 +182,34 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+particles = [] 
 
-#def calculate_num_steps():
-#    return ...
+create_uniform_particles(particles)
 
-### YOUR CODE HERE ###
+def calculate_num_steps():
+    t_deeltje = (2 * BOX_SIZE_0) / V_0
+    return t_deeltje / DT
+
+
+stappen = int(calculate_num_steps())
+K_x = np.zeros(stappen) # kinetische energie
+K_y = np.zeros(stappen) # kinetische energie
+
+
+for i in range(stappen):
+    take_time_step(particles)
+    K_x[i] = sum(((1/2) * p.m * p.v[0]**2) for p in particles) #totale/gemiddelde kin. energy in deze tijdstap
+    K_y[i] = sum(((1/2) * p.m * p.v[1]**2) for p in particles) #totale/gemiddelde kin. energy in deze tijdstap
+
+t = np.arange(stappen)*DT
+
+plt.figure()
+plt.plot(t,K_x, '.', markersize=2, label="Kin. energie x-richting")
+plt.plot(t,K_y, 'r.', markersize=2, label = "Kin. energie y-richting")
+plt.legend()
+plt.xlabel("Tijd (s)")
+plt.ylabel("Totale kinetische energie (J)")
+plt.show
 ```
 
 <!-- #region tags=[] -->
@@ -199,7 +228,7 @@ Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de 
 particles = []
 
 create_uniform_particles(particles)
-for i in range(num_steps):
+for i in range(stappen):
     take_time_step(particles)
 
 speeds = [np.linalg.norm(p.v) for p in particles]
@@ -369,8 +398,39 @@ for i in range(5000):
 
 norm_counts = tot_counts / 20
 
+#partialcounts=y, bincenters = x
+
+# Berekenen van het midden van elke bin 
+bin_centers = 0.5 * (bins[:-1] + bins[1:])
+
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return 2*a*v*np.exp(-a*v**2)
+
+T_theorie = particles[0].m*V_0**2 /(2*k_B)
+a_theorie = particles[0].m/(2*k_B*T_theorie)
+
+val, cov = curve_fit(maxwell2d, bin_centers,norm_counts, p0=[a_theorie])
+
+a = val[0]
+
+from scipy.constants import k as k_B
+
+T= particles[0].m/(a*k_B*2)
+
+x_fit = np.linspace(np.min(bin_centers),np.max(bin_centers),stappen)
+y_fit = maxwell2d(x_fit,*val)
+
+plt.stairs(norm_counts, bins, fill='True')
+plt.plot(x_fit,y_fit)
+```
+
+```python
+print(f"De theoretische waarde is {T_theorie:.3e} K")
+print(f"De berekende waarde is {T:.3e} K")
+
+print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.")
+
+
 ```
 
 ```{exercise}

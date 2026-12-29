@@ -59,6 +59,22 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
+# ruimte voor uitwerking
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+from scipy.optimize import curve_fit
+
+BOX_SIZE_0 = 10              # Hoogte en lengte startvolume in nm
+N = 40                       # Aantal deeltjes
+V_0 = 0.4                    # Startsnelheid van deeltjes in nm per ps
+RADIUS = 0.3                 # Straal van moleculen in nm
+DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
+V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
+# (negatief betekent zowel links als rechts naar binnen gericht)
+
+
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -161,10 +177,17 @@ def create_particles(particles):
         y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
+k = 1.380649e-23 #constante van Boltzmann
+f = 2 #aantal dimensies
+
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
+    temp = 0.0 
     ### YOUR CODE HERE ###
-    return 0.0
+    for p in particles:
+        temp += ( p.m * np.sqrt(p.v[0]**2 + p.v[1]**2)**2 ) / ( f * k )
+
+    temp = temp / N #gemiddelde temp van het aantal deeltjes
+    return temp
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -304,16 +327,43 @@ De snelheid van de deeltjes klapt nog steeds om van teken in het referentiestels
 Pas de code voor de functie `left_right_collisison` hieronder aan. Om het eenvoudiger te maken splitsen we de functie naar een deel voor de linker en een deel voor de rechter wand. Je kan kijken naar de code die hierboven gegeven stond voor stilstaande wanden en die vervolgens aanpassen voor een bewegende wand. De variabelen die je nodig hebt zijn alvast vermeld bij `global`.
 ```
 
+```{solution} ex-arbeid-02a
+In deze nieuwe situatie bewegen niet alleen de deeltjes, maar ook de wand. De wand heeft dus een snelheid $v_{wand}$. Toen de wand stil stond, veranderde de snelheid van het deeltje alleen van richting. In dit nieuwe geval is de snelheid van het bewegende deeltje na de botsing afhankelijk van hoe snel de wand beweegt en is af te leiden middels de Galileo Transformatieformule.
+
+Vóór de botsing: 
+
+$v_{rel} = v_{deeltje,voor} - v_{wand}$ 
+
+Na de botsing: 
+
+$v_{rel}= -( v_{deeltje_voor} - v_{wand} ) = - v_{deeltje,voor} + v_{wand} $ 
+
+$v_{deeltje} = v_{rel} + v_{wand} = - v_{deeltje,voor} + 2 \cdot v_{wand} $
+
+Deze formule is in de code verwerkt voor zowel de linker- als rechterwand. 
+
+```
+
 ```python
 def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
     global box_length, v_piston, impulse_outward
-    if particle.r[0] > box_length/2 - particle.R:
+    if particle.r[0] > box_length/2 - particle.R: #rechterwand
+        v_oud = particle.v[0]
+        particle.v[0] = -particle.v[0] + 2*v_piston 
+        particle.r[0] = box_length / 2 - particle.R
+        impulse_outward += particle.m * np.abs(v_oud - particle.v[0])
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
-    elif particle.r[0] < -box_length/2 + particle.R:
+    elif particle.r[0] < -box_length/2 + particle.R: #linkerwand
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         ### YOUR CODE HERE ###
+        v_oud = particle.v[0]
+        particle.v[0] = -particle.v[0] - 2*v_piston #particle beweegt de negatieve richting op, v_piston is negatief, maar beweegt de pos. richting op dus staat er een min voor om dit positief te maken
+        particle.r[0] = -box_length / 2 + particle.R
+        impulse_outward += particle.m * np.abs(v_oud - particle.v[0])
+
+    
+
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -324,6 +374,15 @@ Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die
 Voer de code hieronder uit en pas die aan, zodat de getalwaardes op de assen kloppen en de juiste eenheden in de titels van de assen vermeld staan.
 
 Als de grafiek voor de temperatuur niet aan je verwachting voldoet, controleer dan eventueel ook of de deeltjes in de animatie dat wel doen!
+```
+
+```{solution} ex-arbeid-03
+#### Toelichting 
+Deeltjes worden samengeperst in een geïsoleerde doos en dus geldt de adiabatische gaswet: 
+
+$T \cdot V^{\gamma-1} = constant \Longleftrightarrow \quad T \propto V^{-(\gamma - 1)}$
+
+Oftewel, wanneer het volume kleiner wordt, dan neemt de temperatuur toe (en vice versa). Dit is ook te zien in de grafiek en dat klopt. De temperatuur laat nu een heel groot getal zien, maar dat komt doordat we nu m=1.0 aanhouden. In NB3 is uitgewerkt dat de code voor de temperatuur wel reeël is voor een molecuul. 
 ```
 
 ```python
@@ -342,8 +401,8 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel(r'Volume ($\mathrm{nm}^2$)')
+plt.ylabel('Temperature (K)')
 
 temperatures = np.asarray(temperatures)
 
@@ -380,8 +439,16 @@ for i in range(num_steps):
     take_time_step(particles)
     # RUIMTE VOOR UITWERKING
     ### YOUR CODE HERE ###
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
 
 # PLOT GRAFIEK
+plt.figure()
+plt.xlabel(r'Volume ($\mathrm{nm}^2$)')
+plt.ylabel('Pressure ')
+plt.plot(volumes, pressures, '-r')
+
+plt.show()
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
@@ -394,9 +461,17 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-Jouw antwoord hier...
+Voor een adiabatische proces geldt de volgende relatie voor P en V:
 
-### YOUR CODE HERE ###
+$P \cdot V^{\gamma-1} = constant \Longleftrightarrow \quad P \propto V^{-(\gamma - 1)}$
+
+De theorie voor het exponent is op het maken van het notebook nog niet behandeld, maar middels de onderstaande formule komt $\gamma$ uit op een factor van 2. 
+
+$\gamma = \frac{f + 2}{f}$ waarbij f gelijk is aan het aantal vrijheidsgraden. Voor 2D is dit gelijk aan 2. 
+
+Dus $\gamma = \frac{2 + 2}{2} = 2$
+
+Omdat het exponent negatief moet zijn, wordt het exponent geschat op -2.
 
 ```
 
@@ -408,9 +483,7 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```
 
 ```{solution} ex-arbeid-07
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
+Eén van de basiseisen van een ideaal gas is dat de deeltjes een verwaarloosbaar eigen volume hebben. Het zijn puntdeeltjes en nemen geen ruimte in ten opzichte van het totale volume. Makkelijke aanpassing in de code is om de radius van de deeltjes te verkleinen of de lengte en de breedte van de box te vergroten. 
 ```
 
 ```python
@@ -452,15 +525,27 @@ Pas de code voor de functie `left_right_collisison` hieronder nogmaals aan. Kopi
 ```python
 def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
-    global box_length, v_piston, impulse_outward, work
-    if particle.r[0] > box_length/2 - particle.R:
-        # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de rechter wand uit opgave 'wandbotsing'
-        # voeg nu ook de arbeid toe
+    global box_length, v_piston, impulse_outward, work, delta_p # voor de zekerheid delta_p als globale variabele aangemaakt
+    if particle.r[0] > box_length/2 - particle.R: #rechterwand
+        v_oud = particle.v[0]
+        particle.v[0] = -particle.v[0] + 2*v_piston 
+        particle.r[0] = box_length / 2 - particle.R
+        delta_p = particle.m * np.abs(v_oud - particle.v[0])
+        impulse_outward += delta_p
+        work += v_piston * delta_p
+        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
+    elif particle.r[0] < -box_length/2 + particle.R: #linkerwand
+        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         ### YOUR CODE HERE ###
-    elif particle.r[0] - particle.R < -box_length / 2:
-        # kopieer de correcte code voor de positie van het deeltje, de snelheid van het deeltje, en de stoot als gevolg van de botsing met de linker wand uit opgave 'wandbotsing'
-        # voeg nu ook de arbeid toe
-        ### YOUR CODE HERE ###
+        v_oud = particle.v[0]
+        particle.v[0] = -particle.v[0] - 2*v_piston #particle beweegt de negatieve richting op, v_piston is negatief, maar beweegt de pos. richting op dus staat er een min voor om dit positief te maken
+        particle.r[0] = -box_length / 2 + particle.R
+        delta_p = particle.m * np.abs(v_oud - particle.v[0])
+        impulse_outward += delta_p
+        work += v_piston * delta_p
+
+    
+
 
 ```
 
@@ -478,17 +563,45 @@ Vul de code aan en voor de volledige simulatie uit. Gebruik een verschillende kl
 ```python
 particles = []
 pressure = 0.0
-work = 0.0
+work = 0.0 
+work_compressie = np.zeros(1000)
+temperatuur_compressie = np.zeros(1000)
 box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = V_PISTON_0
 create_particles(particles)     # resetten deeltjes 
 
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
 ### YOUR CODE HERE ###
+for i in range(1000):
+    take_time_step(particles)
+    temperatuur_compressie[i] = temperature(particles)
+    work_compressie[i] = work
+
+plt.figure()
+plt.plot(temperatuur_compressie,work_compressie, 'k.', label = "Compressie")
+plt.xlabel("Temperatuur")
+plt.ylabel("Arbeid")
+
+
+
 v_piston = -V_PISTON_0 # zuiger richting wordt omgedraaid
+work_decompressie = np.zeros(1000)
+temperatuur_decompressie = np.zeros(1000)
+
 # geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
 # Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
 ### YOUR CODE HERE ###
+
+for i in range(1000):
+    take_time_step(particles)
+    temperatuur_decompressie[i] = temperature(particles)
+    work_decompressie[i] = work
+
+plt.plot(temperatuur_decompressie,work_decompressie, 'r.', label = "Decompressie")
+plt.legend()
+
+print("De grafiek van decompressie loopt over dezelfde lijn terug als die van compressie dus de code klopt met de eerste hoofdwet")
+
 ```
 
 ```{exercise} Afhankelijk van snelheid
@@ -506,7 +619,60 @@ box_length = BOX_SIZE_0         # zetten zuiger terug
 v_piston = 5 * V_PISTON_0
 create_particles(particles)     # resetten deeltjes
 
+volumes = np.zeros(3)
+
+work_compressie = np.zeros(200)
+temperatuur_compressie = np.zeros(200)
+
+
 ### YOUR CODE HERE ###
+
+
+# geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt verkleind.
+### YOUR CODE HERE ###
+
+volumes[0] = box_length * box_height #startvolume
+
+for i in range(200):
+    take_time_step(particles)
+    temperatuur_compressie[i] = temperature(particles)
+    work_compressie[i] = work
+
+volumes[1] = box_length * box_height #startvolume
+
+plt.figure()
+plt.plot(temperatuur_compressie*1e6,work_compressie*1e6, 'k.', label = "Compressie")
+plt.xlabel("Temperatuur (K)")
+plt.ylabel("Arbeid (J)")
+
+
+
+v_piston = -5*V_PISTON_0 # zuiger richting wordt omgedraaid
+work_decompressie = np.zeros(200)
+temperatuur_decompressie = np.zeros(200)
+
+# geef hier de code voor de grafiek tijdens de 1000 tijdsstapjes waarin het volume wordt vergroot tot de beginpositie.
+# Plot vervolgens de twee grafieken samen in een assenstelsel en geef ze een verschillende kleur.
+### YOUR CODE HERE ###
+
+for i in range(200):
+    take_time_step(particles)
+    temperatuur_decompressie[i] = temperature(particles)
+    work_decompressie[i] = work
+
+volumes[2] = box_length * box_height
+plt.plot(temperatuur_decompressie*1e6,work_decompressie*1e6, 'r.', label = "Decompressie")
+plt.legend()
+
+print(f"""De grafiek van decompressie loopt over dezelfde lijn, dus er wordt voldaan aan de eerste hoofdwet.
+Tijdens de compressie nam het volume af van {volumes[0]} nm^2 tot en met {volumes[1]:.1f} nm^2.
+Tijdens de decompressie nam het volume toe van {volumes[1]:.1f} nm^2 tot en met {volumes[2]} nm^2.
+""")
+
+print(f"Het volume keert dus terug, maar de temperatuur niet. T_begin is {temperatuur_compressie[0]:.1e} en T_eind is {temperatuur_decompressie[-1]:.1e}")
+
+print(f"De netto arbeid over de cyclus is {(work_decompressie[-1] - 0.0):.2f} J in plaats van 0.0 J.")
+print("De zuiger beweegt te snel voor quasi-equilibrium, dus het proces is niet reversibel.")
 ```
 
 In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes wordt voldaan aan de eerste hoofdwet. Ondanks dat, zie je dat het systeem niet terugkeert naar de begintoestand. In het boek wordt dit omschreven in het deel over 'quasi-equilibrium': Processen moeten voldoende traag plaatsvinden zodat er zich een evenwicht kan vormen binnen het gas. Als processen te snel plaatsvinden is er geen sprake van equilibrium en kun je de macroscopische thermodynamische formules niet langer gebruiken. 
@@ -514,6 +680,16 @@ In deze laatste simulatie zie je (bij een correcte code) dat nog altijd netjes w
 ```{exercise} Getallen en eenheden hh
 :label: ex-arbeid-12
 Zorg ervoor dat er in de grafiek hierboven daadwerkelijk SI-eenheden op de assen staan, als je voor je code andere eenheden hebt gekozen. Bekijk ook wat de snelheid van de zuiger in SI-eenheden is. De kwaliteit van onze simulaties is onvoldoende gedetailleerd om echt uitspraken te kunnen doen over non-equilibrium processen, maar het antwoord laat zien dat we ons in het laboratorium niet direct zorgen hoeven maken.
+```
+
+```{solution} ex-arbeid-12
+$\Delta W  = v_{piston} (nm/ps) \cdot \Delta p$ (nm/ps * kg)
+
+$nm/ps = \frac{10^{-6}}{10^{-9}} = \frac{10^9}{10^6} = 10^3$ 
+
+In zowel de berekening van de arbeid als de berekening van de temperatuur wordt de snelheid vermenigvuldigd met zichzelf. Beide assen zijn daarom vermenigvuldigd met $10^6$, om deze in SI-eenheden te kunnen weergegeven. 
+
+$v_{piston}$ is $-0.1 * V_0$ en wordt ook met $10^6$ vermenigvuldigd als deze in SI eenheden moet worden weergegeven.
 ```
 
 
