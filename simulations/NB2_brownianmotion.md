@@ -29,7 +29,7 @@ Voor het maken van een simulatie van gasmoleculen in een gesloten volume zal je 
 Alhoewel het interessant is om steeds een animatie te maken van de beweging van de deeltjes, vraagt dit veel rekentijd. Je kan ook regelmatig een plot maken om te controleren of het programma werkt zoals je verwacht.
 ```
 
-
+<!-- #region -->
 ### De initiële condities
 
 In onze simulatie gaan we uit van een aantal aannames. Bij deze aannames wil je dat de simulatie een voorspellende waarde heeft voor een reëel systeem, maar ook dat de benodigde rekenkracht voor het uitvoeren van de simulatie op te brengen is. We kiezen daarom voor de volgende condities:
@@ -48,8 +48,27 @@ Als model gaan we uit van een deel van het volume van een fietsband die onder ee
 ```
 
 ```{solution} ex-recap-1
-### YOUR CODE HERE ###
+```python
+P = 10 * 10**5 
+n = 1
+R = 8.31446261815324
+T = 20 + 273.15
+
+V = n*R*T / P
+
+print(f"Het molaire volume V is {V:.4f} m^3")
+
+N_A = 6.022*(10**23)
+V_molecuul = V/N_A
+
+print(f"Het volume van één molecuul is {V_molecuul}")
+
+#Ribbe van een kubus 
+ribbe = V_molecuul**(1/3)
+print(f"De derdemachtswortel van Vmolecuul geeft {ribbe:.3f}, dit komt overeen met de ribbe van een kubus met 1.6 nm ")
+
 ```
+
 
 De simulatie die we gaan maken bevat maar twee dimensies. We kunnen het oppervlak per deeltje in deze simulatie daarom kiezen als het zojuist berekende $V_\text{molecuul}^{2/3}$.
 
@@ -68,7 +87,20 @@ Ook deze heb je hierna nodig.
 ```
 
 ```{solution} ex-recap-2
-### YOUR CODE HERE ###
+
+Onderstaande code print: De snelheid van een deeltje in twee dimensies is 390.43 m/s. Dit is afgerond gelijk aan 4*10**2 m/s
+
+```python 
+m_gas_molecuul = 5.31*10**(-26)
+m = m_gas_molecuul
+k_B = 1.3806*10**(-23)
+
+v = np.sqrt((2 * k_B * T)/m)
+
+print(f"De snelheid van een deeltje in twee dimensies is {v:.2f} m/s. Dit is afgerond gelijk aan 4*10**2 m/s")
+
+
+
 ```
 
 ```{exercise} Radius
@@ -77,7 +109,7 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 ```
 
 ```{solution} ex-recap-3
-### YOUR CODE HERE ###
+Opdracht onduidelijk
 ```
 
 ```{exercise} DT
@@ -86,13 +118,40 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 ```
 
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
+<!-- #endregion -->
 
-```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
 RADIUS = 0.3                   # Straal van moleculen
 DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
+
+P = 10 * 10**5 
+n = 1
+R = 8.31446261815324
+T = 20 + 273.15
+
+V = n*R*T / P
+
+print(f"Het molaire volume V is {V:.4f} m^3")
+
+N_A = 6.022*(10**23)
+V_molecuul = V/N_A
+
+print(f"Het volume van één molecuul is {V_molecuul}")
+
+#Ribbe van een kubus 
+ribbe = V_molecuul**(1/3)
+print(f"De derdemachtswortel van Vmolecuul geeft {ribbe:.3f}, dit komt overeen met de ribbe van een kubus met 1.6 nm ")
+
+m_gas_molecuul = 5.31*10**(-26)
+m = m_gas_molecuul
+k_B = 1.3806*10**(-23)
+
+v = np.sqrt((2 * k_B * T)/m)
+
+print(f"De snelheid van een deeltje in twee dimensies is {v:.2f} m/s. Dit is afgerond gelijk aan 4*10**2 m/s")
 ```
 
 ### Particle class
@@ -184,10 +243,30 @@ Leg uit dat d.m.v. onderstaande code de deeltjes allemaal dezelfde snelheid hebb
 
 ```{solution} ex-recap-5
 Jouw antwoord hier...
-### YOUR CODE HERE ###
+Voor de snelheid geldt: $v = \sqrt{v_x^2 + v_y^2}$ 
+
+Gegeven is het volgende:
+
+$v_y = variabele * \sqrt{v_0^2 - v_x^2}$ waarbij variabele een -1 of 1 is.
+$v_x = variabele2$
+
+Hieruit volgt: 
+
+$v = \sqrt{v_x^2 + (-1)^2 * (v_0^2 - v_x^2)} = \sqrt{v_x^2 + (1)^2 * (v_0^2 - v_x^2)}$
+
+$= \sqrt{v_x^2 + v_0^2 - v_x^2}$ 
+
+$= \sqrt{v_0^2}$ 
+
+$=v_0$
+
+Dus alle deeltjes hebben dezelfde snelheid
+
+De deeltjes zijn uniform verdeeld over de box, omdat de positie wordt gekozen middels een uniforme verdeling (np.random.uniform).
+
 ```
 
-```python tags=["NB2_init"] editable=true slideshow={"slide_type": ""}
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def create_particles(particles):
     ''' Leegmaken en opnieuw aanmaken van deeltjes '''
     particles.clear
@@ -209,8 +288,9 @@ Leg uit hoe er in onderstaande code wordt voorkomen dat de botsing tussen twee d
 ```
 
 ```{solution} ex-recap-6
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+In de code worden twee loops gebruikt, waarbij de tweede loop begint bij i+1. Stel dat er 4 deeltjes zijn: 0, 1, 2 en 3, dan begint loop 1 bij deeltje 0. De tweede loop controleert deeltje 1, 2 en 3. De opties (0,1), (0,2), en (0,3) zijn dan al geweest. 
+
+Bij de volgende iteratie is i gelijk aan 1. j begint dan bij i+1 = 2. De opties (1,2), (1,3) worden gecontroleerd. En zo gaat het door totdat alle deeltjes één keer zijn geweest. 
 ```
 
 ```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
@@ -312,17 +392,30 @@ Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale
 
 ```python tags=["NB2_ex7"]
 # plotten van kinetische energie als functie van tijd
+%matplotlib inline
+
 
 particles = []
 energy_tot = []
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
+    energy_tot = np.append(energy_tot, np.sum([p.kin_energy for p in particles]))
     # voeg de som van de kinetische energie in deze stap toe aan energy_tot 
-    ### YOUR CODE HERE ###
 
 # plot de figuur van de kinetische energie als functie van de tijd. 
 ### YOUR CODE HERE ###
+
+x_tijd = np.linspace(1,100,100)
+y = energy_tot 
+
+plt.figure()
+plt.plot(x_tijd,y, '.')
+plt.xlabel("Tijd (s)")
+plt.ylabel("Kinetische energie (J)")
+
+plt.title("Kin. energie als functie van tijd")
+plt.show
 ```
 
 ```{exercise} 
@@ -331,8 +424,14 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 ```
 
 ```{solution} ex-recap-8
-Jouw antwoord hier...
-### YOUR CODE HERE ###
+De afwijkingen zijn te zien vanaf een schaal van 20 $\pm 1 \cdot 10^{-13} J$. Python gebruikt voor float de IEEE 754-standaard (de internationale standaard voor double precision floating-point getallen). Een 64-bit float gebruikt 52 bits voor het getal achter de komma. De episilon $\epsilon$ (het laagste getal dat je bij 1 kunt optellen, waarbij 1 + $\epsilon$ > 1) is gelijk aan $\frac{1}{2^{52}} \approx 2{,}22 \cdot 10^{-16}$.
+
+20 ligt tussen $2^4 en 2^5$.
+
+Stapgrootte rond $2^4 \cdot \epsilon \approx 3{,}55 \cdot 10^{-15}$
+
+Voor 40 deeltjes geldt:
+$40 \cdot 3{,}55 \cdot 10^{-15} \approx 1{,}4 \cdot 10^{-13}$. Dit is in de ordergrootte van de gevonden afwijking. 
 ```
 
 
@@ -364,6 +463,56 @@ Maak een script waarbij twee deeltjes met dezelfde (absolute) snelheid op een de
 - Voor wie een uitdaging wil: maak een grafiek met het aantal botsingen per tijdseenheid. Dit om bovenstaande benadering verder te verantwoorden.
 ```
 
+```{solution} ex-recap-10
+9.1: Voor botsingen wordt per tijdstap een ignore_list aangemaakt. De code loopt alle deeltjes (p1) langs. Als een p1 zich al in de ignore_list bevindt, wordt dit deeltje niet gecontroleerd op botsingen. Als p1 zich niet in de ignore_list bevindt, wordt dit deeltje met deeltje 2 (p2) vergeleken, mits p2 niet hetzelfde deeltje is al p1. Als er een botsing wordt gedetecteerd, wordt de snelheid van beide deeltjes aangepast en p2 aan de ignore_list toegevoegd. In de volgende iteratie wanneer p2 aan de beurt is als p1, wordt dit deeltje niet voor een tweede keer gecontroleerd. 
+
+9.2: Zoals hieronder te zien is, lijken de linker en rechter deeltjes tegelijkertijd te botsen, maar het rechter deeltje (p1) is als eerst aangemaakt en loopt als eerste door de loop. Dit deeltje botst tegen het middeltjes deeltje (p2) waarna dit een klein stukje naar links wordt verplaatst. Vervolgens wordt de botsing p2-p3 verwerkt. Er zijn dus twee botsingen per keer: p1-p2 en daarna p2-p3
+
+9.3
+
+```
+
+```python
+
+DT = 0.15 * RADIUS / V_0        # Tijdstap om geen botsing te missen, s 
+
+# aanmaken deeltjes 
+p1 = ParticleClass(m=1, v=(1, 0),  r=(-1.5, 0), R=RADIUS)
+p2 = ParticleClass(m=1, v=(-1, 0), r=(1.5, 0),  R=RADIUS)
+p3 = ParticleClass(m=1, v=(0, 0),  r=(0, 0),    R=RADIUS)
+
+deeltjes = [p1, p2, p3]
+
+
+tijdstappen = 200
+
+posities_p1 = np.zeros((tijdstappen, 2))
+posities_p2 = np.zeros((tijdstappen, 2))
+posities_p3 = np.zeros((tijdstappen, 2))
+from matplotlib.animation import FuncAnimation
+from IPython.display import HTML
+
+fig, ax = plt.subplots()
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_xlim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+ax.set_ylim(-BOX_SIZE_0/2, BOX_SIZE_0/2)
+ax.set_aspect('equal')
+dot, = ax.plot([], [], 'ro', ms=13);
+
+def init():
+    dot.set_data([], [])
+    return dot,
+
+def update(frame):
+    take_time_step(deeltjes)
+    dot.set_data(
+        [p.r[0] for p in deeltjes], [p.r[1] for p in deeltjes])
+    return dot,
+
+ani = FuncAnimation(fig, update, frames=tijdstappen, init_func=init, blit=True, interval=50)
+HTML(ani.to_jshtml())
+```
 
 ````{tip} Nog sneller
 Er is een manier om je script nog sneller te maken. 
@@ -520,7 +669,7 @@ Voeg voor deze regel goede metadata toe.
 ```
 
 ```{solution} ex-brownian-1
-### YOUR CODE HERE ###
+Eerst worden er 40 kleine deeltjes (m = 1.0) aangemaakt in de for loop. Vervolgens wordt een deeltje aangemaakt met een massa van m=20.0, welke een pol (of een ander zwaarder deeltje) simuleert.
 ```
 
 
@@ -559,7 +708,7 @@ Hoe wordt er voor gezorgd dat de snelheid van elk deeltje gelijk is?
 ```
 
 ```{solution} ex-brownian-2
-### YOUR CODE HERE ###
+plt.arrow plot niet alleen de positie van de deeltjes (particle_object.r[i] voor x en y), maar ook de richting van de snelheid (particle_object.v[i] voor x en y) in de vorm van een pijltje. Voor de vraag over de snelheid, zie toelichting bij exercise 5.
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
@@ -607,18 +756,23 @@ In onderstaande code geven we de code voor de simulatie en volgen we de positie 
 track_x = []
 track_y = []
 
+
 ### YOUR CODE HERE ###
+aantal_stappen = 400
+botsingen = np.zeros(aantal_stappen)
+tijd = np.arange(aantal_stappen) * dt 
 
 ### YOUR CODE HERE ###
 
-for i in range(400):
+for i in range(aantal_stappen):
     ### YOUR CODE HERE ###
     
     for p in particles:        
         p.update_position()    # Update positie        
         p.boxcollision()         # Wandbotsing werkt per deeltje
         
-    handle_collisions(particles)
+    botsingen[i] = handle_collisions(particles)
+
 
     ### YOUR CODE HERE ###
     
@@ -644,6 +798,7 @@ from matplotlib.animation import FFMpegWriter
 track_x, track_y = [], []          # zwaar deeltje (bijv. particles[N-1])
 track_x2, track_y2 = [], []        # tweede deeltje (bijv. particles[0])
 botsingen = []
+counter = 0
 
 # ---- figure setup ----
 fig, ax = plt.subplots()
@@ -653,17 +808,20 @@ ax.set_xlim(-Box_size_0/2, Box_size_0/2)
 ax.set_ylim(-Box_size_0/2, Box_size_0/2)
 ax.set_aspect('equal')
 
+
 # alle deeltjes als rode punten
-dots, = ax.plot([], [], 'ro', ms=18)
+dots, = ax.plot([], [], 'ro', ms=7)
 
 # de twee deeltjes extra benadrukken
 heavy_dot, = ax.plot([], [], 'ko', ms=20)   # zwaar
-light_dot, = ax.plot([], [], 'bo', ms=18)   # tweede (blauw)
+light_dot, = ax.plot([], [], 'bo', ms=7)   # tweede (blauw)
 
 # ---- NIEUW: lijnen voor de paden ----
-heavy_path, = ax.plot([], [], 'k-', lw=1, alpha=0.8)
-light_path, = ax.plot([], [], 'b-', lw=1, alpha=0.8)
+heavy_path, = ax.plot([], [], 'k-', lw=1, alpha=0.8, label="Zwaar deeltje")
+light_path, = ax.plot([], [], 'b-', lw=1, alpha=0.8, label="Licht deeltje")
 
+ax.legend(loc='upper right')
+          
 def init():
     dots.set_data([], [])
     heavy_dot.set_data([], [])
@@ -673,8 +831,7 @@ def init():
     return dots, heavy_dot, light_dot, heavy_path, light_path
 
 def update(frame):
-    counter = 0
-
+    
     for p in particles:
         p.update_position()
         p.boxcollision()
@@ -705,7 +862,7 @@ def update(frame):
 
     return dots, heavy_dot, light_dot, heavy_path, light_path
 
-ani = FuncAnimation(fig, update, frames=400, init_func=init, blit=True, interval=50)
+ani = FuncAnimation(fig, update, frames=40, init_func=init, blit=True, interval=50)
 HTML(ani.to_jshtml())
 
 
@@ -728,8 +885,14 @@ ani.save("deeltjes.gif", writer="pillow", fps=20)
 ```
 
 ```{solution} ex-brownian-3
-### YOUR CODE HERE ###
-```
+**Voeg zelf een tweede tracking toe van een licht deeltje en verbeter de plot.**  
+Het lichte deeltje was al toegevoegd. Legenda toegevoegd en grootte van de deeltjes aangepast, zodat het in één oogopslag zichtbaar is dat er een groot/massief deeltje is tussen meerdere lichtere deeltjes
+
+**Wat zijn overeenkomsten en verschillen tussen de beweging van de twee deeltjes?**  
+Het lichtere deeltje heeft een langer traject dan het grotere deeltje (gevolgd tweede wet van Newton). Beide deeltjes volgen een willekeurige pad.
+
+**Wat valt je op als je de simulatie een aantal keer runt?**  
+Positie en traject het zware en lichte deeltje schuift, met als gevolg dat de botsing ofwel verplaatst wordt ofwel niet plaats vindt
 
 
 We zouden gevoel willen krijgen voor het aantal botsingen dat per tijdseenheid plaatsvindt. 
@@ -742,7 +905,15 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```
 
 ```python
-### YOUR CODE HERE ###
+print(botsingen)
+
+plt.figure()
+plt.plot(tijd, botsingen, '.')
+plt.xlabel("Tijd (s)")
+plt.ylabel("Aantal botsingen per tijdstap")
+plt.title("Aantal botsingen uitgezet tegen de tijd")
+plt.show()
+
 ```
 
 ```{warning} 🌶 Let op!
@@ -767,7 +938,7 @@ Maar voor een histogram hebben we veel deeltjes nodig.
 ```
 
 
-```python tags=["NB2_brownian_distance_histogram"] editable=true slideshow={"slide_type": ""}
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_brownian_distance_histogram"]
 ### YOUR CODE HERE ###
 
 ```
