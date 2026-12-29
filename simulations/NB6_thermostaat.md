@@ -51,6 +51,7 @@ DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
 V_PISTON_0 = -0.02 * V_0      # Startsnelheid van zuiger 
 # (negatief betekent zowel links als rechts naar binnen gericht)
 k_B = 1.38E-23
+f = 2 #aantal dimensies
 ```
 
 De klasse voor het gasmolecuul met de interacties:
@@ -94,6 +95,26 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     # Botsing oplossen volgens elastische botsing in 2D
     p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
+
+def create_particles(particles):
+    """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
+    global box_length, box_height
+    particles.clear()
+    for _ in range(N):
+        vx = np.random.uniform(-V_0, V_0)
+        vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
+        x = np.random.uniform(-box_length/2 + RADIUS, box_length/2 - RADIUS)
+        y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
+
+def temperature(particles) -> float:
+    temp = 0.0 
+    ### YOUR CODE HERE ###
+    for p in particles:
+        temp += ( p.m * np.sqrt(p.v[0]**2 + p.v[1]**2)**2 ) / ( f * k_B )
+
+    temp = temp / N #gemiddelde temp van het aantal deeltjes
+    return temp
 ```
 
 Voor de botsingen met de wanden moeten we nu de functies gebruiken zoals je die in notebook 5 hebt ontwikkeld.
@@ -113,15 +134,24 @@ def top_down_collision(particle: ParticleClass):
 
 def left_right_collision(particle: ParticleClass):
     """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
-    global box_length, v_piston, impulse_outward, work
-    if particle.r[0] > box_length/2 - particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
+    global box_length, v_piston, impulse_outward, work, delta_p # voor de zekerheid delta_p als globale variabele aangemaakt
+    if particle.r[0] > box_length/2 - particle.R: #rechterwand
+        v_oud = particle.v[0]
+        particle.v[0] = -particle.v[0] + 2*v_piston 
+        particle.r[0] = box_length / 2 - particle.R
+        delta_p = particle.m * np.abs(v_oud - particle.v[0])
+        impulse_outward += delta_p
+        work += v_piston * delta_p
+        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
+    elif particle.r[0] < -box_length/2 + particle.R: #linkerwand
+        # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
         ### YOUR CODE HERE ###
-    elif particle.r[0] < -box_length/2 + particle.R:
-        # kopieer de correcte code van de functie zoals je die in het vorige werkblad hebt opgesteld
-        ### YOUR CODE HERE ###
-
-    return temp
+        v_oud = particle.v[0]
+        particle.v[0] = -particle.v[0] - 2*v_piston #particle beweegt de negatieve richting op, v_piston is negatief, maar beweegt de pos. richting op dus staat er een min voor om dit positief te maken
+        particle.r[0] = -box_length / 2 + particle.R
+        delta_p = particle.m * np.abs(v_oud - particle.v[0])
+        impulse_outward += delta_p
+        work += v_piston * delta_p
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
@@ -229,21 +259,43 @@ Doe dit voor beide wanden.
 
 
 ```python tags=["NB6_5"]
+def velocity(T_wand,T_gas,v_voor):
+    v_na = 0
+    if T_wand == np.abs(T_wand): #ervan uitgaande dat 0 ook als positief getal kan worden beschouwd 
+        v_na = np.sqrt(T_wand/T_gas)*v_voor
+    else: 
+        v_na = v_voor 
+    return v_na 
+
 def top_down_collision(particle: ParticleClass) -> None:
     """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
     global box_height, set_temp, impulse_outward, heat
+    
     if particle.r[1] > box_height/2 - particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = box_height/2 - particle.R
         particle.v[1] *= -1
         ### YOUR CODE HERE ###
+
+        v_na = velocity(set_temp,temperature(particles),particle.v)
+        particle.v = v_na
+        kin_na = particle.kin_energy
+        impulse_outward += particle.m * np.abs(v_voor[1] - v_na[1])
+        heat += (kin_na - kin_voor)
+        
     elif particle.r[1] < -box_height/2 + particle.R:
-        v_voor = particle.v
+        v_voor = particle.v.copy()
         kin_voor = particle.kin_energy
         particle.r[1] = -box_height/2 + particle.R
         particle.v[1] *= -1
         ### YOUR CODE HERE ###
+        v_na = velocity(set_temp,temperature(particles),particle.v)
+        particle.v = v_na
+        kin_na = particle.kin_energy
+        impulse_outward += particle.m * np.abs(v_voor[1] - v_na[1])
+        heat += (kin_na - kin_voor)
+
 ```
 
 Met deze nieuwe definitie van de functies, draaien we een simulatie waarin we zowel de temperatuur als de druk plotten als functie van het volume.
@@ -353,11 +405,49 @@ print(a_init)
 ```
 
 ```python tags=["NB6_9"]
+p0 = np.mean(pressures[100:110])
+p1 = np.mean(pressures[-10:])
+V0 = np.mean(volumes[100:110])
+V1 = np.mean(volumes[-10:])
+
+n_init = -np.log(p0/p1) / np.log(V0/V1)
+a_init = p0 * V0**(n_init)
+b_guess = np.min(volumes) - N*2*np.pi*RADIUS**2
+
+print(f"Schatting n_init = {n_init:.3f}")
+print(f"Schatting a_init = {a_init:.3f}")
+print(f"Schatting b = {b_guess:.3f}")
+
 def power_law(vol, a, b, n):
     return a * (vol-b)**n    
 
-### YOUR CODE HERE ###
+val, cov = curve_fit(
+    power_law, volumes, pressures,
+    p0=(a_init, b_guess, -n_init),
+    bounds=([0, 0, -np.inf], [np.inf, 0.9 * np.min(volumes), 0])
+)
 
+print(f"De fitparameters zijn a = {val[0]:.3f}, b = {val[1]:.3f}, n = {val[2]:.3f}")
+
+x_fit = np.linspace(np.min(volumes),np.max(volumes),len(volumes))
+y_fit = power_law(x_fit,*val)
+
+plt.figure()
+plt.plot(volumes,pressures, label ="Data" )
+plt.plot(x_fit,y_fit, label="Fitfunctie")
+plt.xlabel("Volume")
+plt.ylabel("Druk")
+plt.legend()
+plt.show()
+
+print("a wijkt af van schatting, maar fitfunctie gaat perfect door de meetpunten heen")
+
+#Residual analysis 
+residuals = pressures - power_law(volumes, *val)
+
+plt.plot(volumes,residuals, '.', markersize=2)
+
+print("Uit de residual analysis lijkt het inderdaad erop dat er bij kleinere volumes een grotere afwijking is")
 ```
 
 Als alles klopt, zie je dat de exponent van dit $(P,V)$-diagram heel dicht in de buurt zit van het gedrag dat je verwacht. Als je goed kijkt zie je dat de temperatuur voor kleinere volumes een steeds grotere afwijking vertoont. 
@@ -368,7 +458,21 @@ Als je ervan uit kan gaan dat de afvoer van warmte evenredig is met het verschil
 ```
 
 ```{solution} ex-thermostat-06
-### YOUR CODE HERE ###
+
+**1. Meer botsingen per tijdseenheid**
+
+De wanden (zuigers) bewegen met een constante snelheid ($v_{piston}$) naar binnen. De ruimte waarin de deeltjes bewegen, wordt steeds kleiner, waardoor de deeltjes per tijdseenheid een steeds kleinere afstand hoeven af te leggen om tegen de wand te botsen. Er vinden dus meer botsingen per tijdseenheid plaats. 
+
+Als het volume afneemt, stijgt de druk (p $\propto \frac{1}{V}$), waardoor het verrichte vermogen $P \cdot \frac{dV}{dt}$ (arbeid per seconde) toeneemt. Er wordt steeds meer energie (kinetisch en warmte) toegevoegd aan het gas terwijl er tegelijkertijd meer botsingen met de wanden plaatsvingen. 
+
+**2. Beperkte afvoer van warmte**
+
+Warme kan alleen via de boven- en onderwand afgevoerd worden. Wanneer het volume kleiner wordt, wordt het contactoppervlakte voor het afvoeren van warmte ook steeds kleiner. 
+
+**3. Verschuiven evenwicht**
+
+Warmteafvoer is evenredig met het temperatuurverschil, waardoor dit verschil steeds groter moet worden om de steeds snellere energietoevoer te kunnen bijhouden en afvoeren. $T_{gas}$ stijgt dus naarmate het volume kleiner wordt.
+
 ```
 
 
@@ -391,6 +495,13 @@ plt.ylabel('Energy [J]')
 # plot deze combinatie als functie van de `volumes`.
 
 ### YOUR CODE HERE ###
+
+U = N * k_B * (temperatures*1e6)
+constant = U - heats*1e6 + works*1e6
+
+plt.plot(volumes,constant)
+
+
 ```
 
 In het boek wordt uitgelegd dat er maar twee vormen van energieoverdracht zijn van een systeem naar de omgeving. Dit kan via warmteoverdracht of via arbeid.
@@ -414,5 +525,5 @@ Als we die temperaturen verschillend maken, kunnen we kijken naar de thermische 
 ```
 
 ```python tags=["NB6_11"]
-
+ 
 ```
