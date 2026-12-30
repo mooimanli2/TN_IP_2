@@ -397,7 +397,7 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density=True, range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
@@ -423,9 +423,22 @@ T= particles[0].m/(a*k_B*2)
 x_fit = np.linspace(np.min(bin_centers),np.max(bin_centers),stappen)
 y_fit = maxwell2d(x_fit,*val)
 
-plt.stairs(norm_counts, bins, fill='True')
+plt.stairs(norm_counts, bins, fill=True)
 plt.plot(x_fit,y_fit)
 ```
+
+
+
+
+    [<matplotlib.lines.Line2D at 0x1f0d1767770>]
+
+
+
+
+    
+![png](NB4_boltzmann_files/NB4_boltzmann_30_1.png)
+    
+
 
 
 ```python
@@ -436,6 +449,11 @@ print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden lig
 
 
 ```
+
+    De theoretische waarde is 3.621e+22 K
+    De berekende waarde is 3.508e+22 K
+    De afwijking is 3.1%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.
+    
 
 ```{exercise}
 :label: ex-boltzmann-4
