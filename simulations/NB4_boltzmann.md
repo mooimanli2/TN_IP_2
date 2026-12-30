@@ -221,19 +221,12 @@ plt.plot(t,K_y, 'r.', markersize=2, label = "Kin. energie y-richting")
 plt.legend()
 plt.xlabel("Tijd (s)")
 plt.ylabel("Totale kinetische energie (J)")
-plt.show
+plt.show()
 ```
 
 
-
-
-    <function matplotlib.pyplot.show(close=None, block=None)>
-
-
-
-
     
-![png](NB4_boltzmann_files/NB4_boltzmann_13_1.png)
+![png](NB4_boltzmann_files/NB4_boltzmann_13_0.png)
     
 
 
@@ -266,12 +259,6 @@ plt.show()
 
 ```
 
-
-    
-![png](NB4_boltzmann_files/NB4_boltzmann_16_0.png)
-    
-
-
 ### Voldoende statistiek
 
 Als je de simulatie hierboven een aantal keer uitvoert, dan zal je zien dat de statistiek onvoldoende is om een reproduceerbaar antwoord te krijgen. We kunnen het aantal deeltjes toe laten nemen om meer statistiek te krijgen, maar dat kost heel veel rekenkracht. Het is een goedkopere oplossing om de statistiek te bepalen op verschillende momenten in de tijd en deze statistische resultaten te middelen. De onderstaand code laat de deeltjes 5000 tijdstappen zetten en noteert de snelheid van alle deeltjes op elke 250e tijdstap. Het histogram wordt dan bepaald door de snelheden bij elke $250^e$ tijdstap samen te nemen. 
@@ -294,11 +281,11 @@ for i in range(5000):
     take_time_step(particles)
     if i % 250 == 0:
         speeds = [np.linalg.norm(p.v) for p in particles]
-        partial_counts, bins = np.histogram(speeds, bins=num_bins, density='True', range=[0,3*V_0])
+        partial_counts, bins = np.histogram(speeds, bins=num_bins, density=True, range=[0,3*V_0])
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
-plt.stairs(norm_counts, bins, fill='True')
+plt.stairs(norm_counts, bins, fill=True)
 plt.show()
 ```
 
@@ -462,19 +449,6 @@ print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden lig
 ```
 
 
-
-
-    [<matplotlib.lines.Line2D at 0x1f0d18a8ad0>]
-
-
-
-
-    
-![png](NB4_boltzmann_files/NB4_boltzmann_30_1.png)
-    
-
-
-
 ```python
 print(f"De theoretische waarde is {T_theorie:.3e} K")
 print(f"De berekende waarde is {T:.3e} K")
@@ -483,11 +457,6 @@ print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden lig
 
 
 ```
-
-    De theoretische waarde is 3.621e+22 K
-    De berekende waarde is 3.722e+22 K
-    De afwijking is 2.8%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.
-    
 
 ```{exercise}
 :label: ex-boltzmann-4
