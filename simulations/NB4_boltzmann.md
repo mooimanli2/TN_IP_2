@@ -8,7 +8,7 @@ Vergeet niet naar main te gaan, te pullen, een nieuwe branch te maken vanaf main
 We hebben al gezien in het vorige werkblad dat de snelheid van de deeltjes en de temperatuur aan elkaar gerelateerd zijn. In dit werkblad gaan we dat verder bekijken.
 
 Eerst nemen we alle delen over van de code die we opnieuw moeten gebruiken:
-- class voor particles
+- class voor particles 
 - functies voor een lijst aan deeltjes
 
 Daarna voegen we de code toe voor het bekijken van de dynamiek van de deeltjes:
@@ -155,12 +155,6 @@ for p in particles:
 plt.show()
 ```
 
-
-    
-![png](NB4_boltzmann_files/NB4_boltzmann_9_0.png)
-    
-
-
 ## Equipartitiebeginsel
 
 Dit beginsel is heel belangrijk voor de thermodynamica en stelt dat de energie in thermodynamisch evenwicht gelijk wordt verdeeld over de toegankelijke vrijheidsgraden. Laten we dit eerst verifiëren in onze simulatie.
@@ -195,12 +189,14 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python
 # Jouw antwoord
 particles = [] 
+num_steps = 0
 
 create_uniform_particles(particles)
 
 def calculate_num_steps():
     t_deeltje = (2 * BOX_SIZE_0) / V_0
-    return t_deeltje / DT
+    num_steps = t_deeltje / DT
+    return num_steps
 
 
 stappen = int(calculate_num_steps())
@@ -288,12 +284,6 @@ norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill=True)
 plt.show()
 ```
-
-
-    
-![png](NB4_boltzmann_files/NB4_boltzmann_18_0.png)
-    
-
 
 ```{note} stairs vs histogram
 In de vorige opdracht gebruikten we `plt.hist()` waar we nu `plt.stairs()` gebruiken. Het verschil is dat plt.stairs een voorgerekende histogram waarden als input neemt en deze weergeeft, terwijl plt.hist de histogramwaarden zelf berekent en vervolgens weergeeft.
