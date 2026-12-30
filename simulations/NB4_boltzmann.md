@@ -248,7 +248,7 @@ plt.figure()
 plt.xlabel('Speed')
 plt.ylabel('Count')
 
-plt.hist(speeds, bins=10, fill='True', density=True)
+plt.hist(speeds, bins=10, fill=True, density=True)
 
 plt.show()
 
