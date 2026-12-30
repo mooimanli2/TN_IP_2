@@ -281,7 +281,7 @@ for i in range(5000):
 
 norm_counts = tot_counts / 20
 plt.stairs(norm_counts, bins, fill=True)
-plt.show()
+plt.show()  
 ```
 
 ```{note} stairs vs histogram
