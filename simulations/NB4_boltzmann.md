@@ -171,7 +171,6 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
     for i in range(N): 
         vx = 0.0
         vy = np.random.choice([-1,1])*V_0
@@ -418,7 +417,6 @@ val, cov = curve_fit(maxwell2d, bin_centers,norm_counts, p0=[a_theorie])
 
 a = val[0]
 
-from scipy.constants import k as k_B
 
 T= particles[0].m/(a*k_B*2)
 
@@ -427,15 +425,6 @@ y_fit = maxwell2d(x_fit,*val)
 
 plt.stairs(norm_counts, bins, fill='True')
 plt.plot(x_fit,y_fit)
-```
-
-```python
-print(f"De theoretische waarde is {T_theorie:.3e} K")
-print(f"De berekende waarde is {T:.3e} K")
-
-print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.")
-
-
 ```
 
 
