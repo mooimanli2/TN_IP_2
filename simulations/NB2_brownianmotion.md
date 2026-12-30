@@ -423,35 +423,8 @@ plt.ylabel("Kinetische energie (J)")
 plt.ylim((20-1e-13),(20+1e-13))
 
 plt.title("Kin. energie als functie van tijd")
-plt.show
+plt.show()
 ```
-
-
-    ---------------------------------------------------------------------------
-
-    TypeError                                 Traceback (most recent call last)
-
-    Cell In[72], line 7
-          3 
-          4 
-          5 particles = []
-          6 energy_tot = []
-    ----> 7 create_particles(particles)
-          8 for i in range(100):
-          9     take_time_step(particles)
-         10     energy_tot = np.append(energy_tot, np.sum([p.kin_energy for p in particles]))
-    
-
-    Cell In[26], line 8, in create_particles(particles)
-          4     for i in range(N):
-          5         vx = np.random.uniform(-V_0, V_0)
-          6         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)
-          7         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
-    ----> 8         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS))
-    
-
-    TypeError: ParticleClass.__init__() missing 1 required positional argument: 'c'
-
 
 ```{exercise} 
 :label: ex-recap-8
