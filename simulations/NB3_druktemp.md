@@ -1,3 +1,4 @@
+<!-- #region tags=[] -->
 # NB 3: Druk, temperatuur en energie
 
 ```{warning}
@@ -26,6 +27,7 @@ Bij het maken van deze module kun je de Feynman lectures on Physics erg goed geb
 ## Laden van alle code die we al ontwikkeld hebben
 
 Eerst roepen we de juiste pakketten van Python aan en bepalen we de waardes van de constanten van onze simulatie.
+<!-- #endregion -->
 <!-- #endregion -->
 
 ```python tags=["NB3_init"]
@@ -220,11 +222,34 @@ Hierbij is
 Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
+```{solution} ex-drukdremp-1
+De temperatuur komt nu uit op een gigantische waarde, maar dat komt omdat massa nog niet is gedefinieerd. Zie hieronder toetsing met $H_2O$ (deeltje met een massawaarde in de ordergrootte van $10^{-26}$ kg )
+
+```
+
 ```python tags=["NB3_tempfun"]
+k = 1.380649e-23 #constante van Boltzmann
+f = 2 #aantal dimensies
+
+particles = []
+create_particles(particles)
+
 def temperature(particles) -> float:
     temp = 0.0 
     ### YOUR CODE HERE ###
+    for p in particles:
+        temp += ( p.m * np.sqrt(p.v[0]**2 + p.v[1]**2)**2 ) / ( f * k )
+
+    temp = temp / N #gemiddelde temp van het aantal deeltjes
     return temp
+
+print (f"Temperatuur van het gas is {temperature(particles)} K.")
+
+#toetsing
+m_water = 18.01528e-3 / 6.02214e23 #kg per mol / het getal van avogadro
+print(f"De temperatuur van waterdamp middels de bovenstaande formule is {((m_water * (640.0)**2 ) / ( f * k ))-273:.2f} graden Celsius. Deze waarde is realistisch.")
+
+
 ```
 
 <!-- #region tags=[] -->
@@ -240,20 +265,23 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 
 particles = []
 temperatures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+times = np.linspace(1, 100, 100)*DT
 
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
     ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time (s)')
+plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
 ### YOUR CODE HERE ###
+plt.plot(times,temperatures, '.')
 plt.show()
+
 ```
 
 <!-- #region tags=[] -->
@@ -263,6 +291,12 @@ plt.show()
 De assen moeten natuurlijk ook eenheden hebben.
 In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de constanten van deze simulatie bepaald.
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
+```
+
+```{solution} ex-druktemp-3
+Code hierboven aangepast. We berekenen tijd als volgt: 
+
+tijd (s) = tijdstap $\cdot$ DT
 ```
 <!-- #endregion -->
 
@@ -339,22 +373,30 @@ Je zal zien dat deze grafiek niet een mooie vlakke vorm zal hebben.
 Wat zou je als verklaring hiervoor geven?
 ```
 
+```{solution} ex-druktemp-4
+De druk wordt bepaald door de kracht die de deeltjes uitoefenen op de wanden. Iedere tijdstap verschilt het aantal deeltjes die botsen en daarmee ook de druk van het object. Omdat er weinig deeltjes zijn (N=40), zijn er op veel tijdstappen geen botsingen tegen de wand. 
+```
+
 
 <!-- #endregion -->
 
 ```python tags=["NB3_plot_pres"]
+N=40
 particles = []
-pressures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+pressures = np.zeros(100)
+times = np.linspace(1,100,100) * DT
 
-### YOUR CODE HERE ###
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
 
 plt.figure()
-plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
-
-plt.plot(times, pressures, '-r')
-
+plt.xlabel("Time (s)")
+plt.ylabel(r"Pressure ($\frac{kg}{s^2}$)")
+plt.plot(times, pressures, '.')
 plt.show()
 
 ```
@@ -376,8 +418,30 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+N = 400
+BOX_SIZE_0 = 10*np.sqrt(10) #aantal deeltjes wordt met een factor 10 groter 
+#dus BOX_SIZE_0**2 wordt ook met een factor tien vergroot
 
+particles = []
+pressures = np.zeros(100)
+times = np.linspace(1,100,100) * DT
+
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+
+plt.figure()
+plt.xlabel("Time (s)")
+plt.ylabel(r"Pressure ($\frac{kg}{s^2}$)")
+plt.plot(times, pressures, '.')
+plt.show()
+
+#terugzetten van de parameters
+N = 40
+BOX_SIZE_0 = 10 
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -427,6 +491,18 @@ create_particles(particles)
 
 ### YOUR CODE HERE ###
 
+for i in range(N_steps):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+
+plt.figure()
+plt.xlabel("Time (s)")
+plt.ylabel(r"Pressure ($\frac{kg}{s^2}$)")
+plt.plot(times, pressures, '.')
+plt.show()
+
+
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -437,7 +513,37 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+$ P \approx \frac{\Delta p }{l \Delta t} 
+= \frac{m \Delta v}{l \Delta t}
+$ 
+
+De bovenstaande formule heeft de volgende eenheden voor 2D:
+
+$ P \approx \frac{kg \cdot \frac{m}{s}}{m \cdot s} = \frac{kg \cdot m}{m \cdot s^2} = \frac{kg}{s^2}
+$
+
+In 3D is dit: 
+
+$ P = \frac{kg \cdot \frac{m}{s}}{m^2 \cdot s} = \frac{ kg \cdot m}{m^2 \cdot s^2} = \frac{kg}{m \cdot s^2}
+$
+
+10 bar = 10 $\cdot 10^5$ Pa = 10 $\cdot 10^5 \frac{kg}{m \cdot s^2} \ne 10 \cdot 10^5 \frac{kg}{s^2}$ 
+
+In andere woorden: de eenheden van de druk uit het 3D-voorbeeld (10 bar) komt niet overeen met die van de 2D simulatie. 
+
+In de grafiek is tevens te zien dat de druk in de ordergrootte van 0.0 - 1.0 Pa ligt, wat komt doordat er gesimuleerd is met 500 deeltjes. In de werkelijkheid bestaat een fietsband uit een aantal deeltjes in de ordergrootte van $10^23$ (zie ook berekening hieronder). Meer deeltjes = meer kracht op de wanden = hogere druk. 
+
+Formule N = $\frac{P \cdot V}{k_B \cdot T}$:
+
+- Druk (P): 10 bar = $1,0 \cdot 10^6 Pa$
+- Volume (V) = 1 liter = $1,0 \cdot 10^{-3} m^3$
+- Temperatuur = kamertemperatuur $\approx$ 293 K 
+- Constante van Boltzmann ($k_B$) $\approx$ 1,38 $\cdot 10^{-23}$
+
+$ N = \frac{1,0 \cdot 10^{6} \cdot 1,0 \cdot 10^{-3}}{1,38 \cdot 10^{-23} \cdot 293} \approx 2,5 \cdot 10^{23}$ deeltjes
+
+
+
 ```
 
 
@@ -449,7 +555,12 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+In de grafiek is na een botsing een exponentiele afname te zien in het aantal botsingen. Bij elke stap wordt $\alpha$ met de stap verheven en met (1 - $ \alpha $) vermenigvuldigd, zoals gegeven in de formule hieronder. 
+
+$\sum_{i=0}^{\infty} (\alpha^k)(1 - \alpha)$
+
+De som  komt overeen met een meetkundige reeks, welke een exponentiële functie is.
+
 ```
 
 
@@ -479,7 +590,55 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+
+def handle_walls(particles):
+    """ botsing met wanden controleren voor alle deeltjes in lijst en bepaling druk """
+    global pressure, impulse_outward       # om pressure buiten de functie te kunnen gebruiken
+    impulse_outward = 0.0
+    for p in particles:
+        left_right_collision(p)
+        top_down_collision(p)
+    pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
+
+N=40
+particles = []
+pressures = np.zeros(100)
+times = np.linspace(1,100,100) * DT
+
+
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    pressures[i] = pressure
+
+
+plt.figure()
+plt.title("Controle druk met beide formules")
+plt.xlabel("Time (s)")
+plt.ylabel(r"Pressure ($\frac{kg}{s^2}$)")
+plt.plot(times, pressures, '.', zorder = 1, label = r"P = $m \cdot \Delta v$ / $l \cdot \Delta t$")
+
+pressures_theoretical = np.zeros(100)
+
+
+def theoretical_pressure(particles):
+    m = particles[0].m #massa is voor ieder deeltje gelijk
+    N = len(particles)
+    A = BOX_SIZE_0 ** 2
+    v = np.mean([p.v[0]**2 for p in particles]) #punthaken betekenen gemiddelde van
+    return (m*N*v) / A
+
+for i in range(100):
+    take_time_step(particles)
+    pressures_theoretical[i] = theoretical_pressure(particles)
+
+plt.xlabel("Time (s)")
+plt.ylabel(r"Pressure ($\frac{kg}{s^2}$)")
+plt.plot(times, pressures, 'r+', markersize =10, zorder = 0, label = r"P = $\frac{m \cdot N}{A} \cdot \frac{\langle v^2 \rangle}{2}$")
+plt.legend()
+plt.show()
+
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,8 +651,53 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+P = $\frac{m \cdot N}{A} \cdot \frac{\langle v^2\rangle}{2}$
+
+Voor 3D geldt: 
+- $ v^2 = v_x^2 + v_y^2 + v_z^2$
+
+
+$\langle v_x^2 \rangle = \langle v_y^2 \rangle = \langle v_z^2 \rangle$ 
+
+$\langle v^2 \rangle = 3 \cdot \langle v_x^2 \rangle $
+
+
+
+dus 
+$\langle v_x^2\rangle = \frac{1}{3} \langle v^2 \rangle$
+
+Ook geldt: 
+- A = $l^2$ 
+
+De formule wordt daarmee (microscopisch model):
+
+$ \langle P \rangle = $ 
+$\sum_{i=1}^{N} 
+    \frac{
+        2m_iv_{x,i}
+    }{
+        l^2\Delta t
+    }
+        $
+= $\sum_{i=1}^{N} 
+    \frac{
+        2m_iv_{x,i}
+    }{
+        l^2(2l/v_{x,i})
+    }
+        $
+= $\frac{m}{l^3} \sum_{i=1}^{N} v_{x,i}^2 $
+= $\frac{mN}{l^3} \langle v_x^2 \rangle$
+
+$\langle P \rangle = \frac{mN}{l^3} \frac{\langle v^2 \rangle}{3}$
+
+Vergelijking met de gaswet (thermodynamisch model): 
+$P \cdot l^3 = P \cdot V = nRT = \frac{1}{3}mN \langle v^2 \rangle$
+
+De temperatuur wordt gegeven voor 3D:
+$T = \frac{mv^2}{fk} = \frac{mv^2}{3k}$
+
+$\frac{nRmv^2}{3k} = \frac{1}{3}mN \langle v^2 \rangle$
 ```
 
 
