@@ -2,7 +2,6 @@
 # NB 2: Brownian motion
 <!-- #endregion -->
 
-
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
@@ -11,6 +10,7 @@ import matplotlib.pyplot as plt
 ```{warning}
 Vergeet niet naar main te gaan, te pullen, een nieuwe branch te maken vanaf main en daarin verder te werken!
 ```
+
 
 ## Recap en uitbreiding
 
@@ -163,8 +163,7 @@ Nieuw aan `ParticleClass` zijn twee properties, nl. `momentum` en `kin_energy`. 
 
 Buiten `ParticleClass` voegen we twee functies toe, die je ook al hebt gezien. De eerste heet `collide_detection` en detecteert of twee deeltjes onderling overlappen en dus botsen. De tweede heet `particle_collision` en berekent de nieuwe snelheden van de twee deeltjes ten gevolge van hun botsing.
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 # Maken van de class
 class ParticleClass:
     def __init__(self, m, v, r, R):
@@ -219,8 +218,7 @@ Je hebt hiervoor al een voorbeeld van gezien, maar hieronder gebruiken we een an
 
 We maken gebruik van een truc die in veel simulaties wordt gebruikt: we maken gebruik van periodieke randvoorwaarden. In dit geval wil dit zeggen dat een deeltje dat botst met de wand aan de ene kant van het volume, aan de andere kant verschijnt met exact dezelfde snelheid. Op deze manier verandert de snelheid van een deeltje niet bij het botsen met de wand en blijven alle behoudswetten gelden. Die behoudswetten kunnen we straks goed controleren.
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def box_collision(particle: ParticleClass):
     ''' botsing met wanden geeft periodieke randvoorwaarden '''
     for i in range(2):
@@ -233,6 +231,7 @@ def box_collision(particle: ParticleClass):
 ### Maken van de simulatie
 
 Nu dat we alle benodigde functies hebben, kunnen we ze in de juiste structuur zetten om de simulatie uit te voeren.
+
 
 #### Bepaling positie deeltjes
 
@@ -297,8 +296,7 @@ In de code worden twee loops gebruikt, waarbij de tweede loop begint bij i+1. St
 Bij de volgende iteratie is i gelijk aan 1. j begint dan bij i+1 = 2. De opties (1,2), (1,3) worden gecontroleerd. En zo gaat het door totdat alle deeltjes één keer zijn geweest. 
 ```
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
@@ -312,8 +310,7 @@ def handle_collisions(particles):
 
 Voor het bepalen of deeltjes botsen met de wanden maken we gebruik van de functie die we net hebben aangepast.
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def handle_walls(particles):
     ''' botsing met wanden controleren voor alle deeltjes in volume '''
     for p in particles:
@@ -324,8 +321,7 @@ def handle_walls(particles):
 
 Nu moeten we alle functies op de juiste manier combineren om de simulatie een tijdstap te laten maken:
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def take_time_step(particles):
     for p in particles:
         p.update_position() #elk deeltje zet een stapje vooruit op basis van zijn huidige snelheid
@@ -442,13 +438,6 @@ Voor 40 deeltjes geldt:
 $40 \cdot 3{,}55 \cdot 10^{-15} \approx 1{,}4 \cdot 10^{-13}$. Dit is in de ordergrootte van de gevonden afwijking. 
 ```
 
-20 ligt tussen $2^4 en 2^5$.
-
-Stapgrootte rond $2^4 \cdot \epsilon \approx 3{,}55 \cdot 10^{-15}$
-
-Voor 40 deeltjes geldt:
-$40 \cdot 3{,}55 \cdot 10^{-15} \approx 1{,}4 \cdot 10^{-13}$. Dit is in de ordergrootte van de gevonden afwijking. 
-```
 
 Voor simulaties waarbij de kans op botsingen heel groot is (richting vloeistof), is er een handige methode om de snelheid van je simulatie op te voeren.
 In onderstaande code wordt daar een voorbeeld van gegeven.
@@ -608,6 +597,7 @@ print(f"Fully vectorized: Time taken for {repeats} dot products of length {L}: {
 ```
 
 
+
 ## Brownian motion
 
 Een van de bekendste voorbeelden van botsende deeltjes in de natuur is Brownian motion.
@@ -627,14 +617,12 @@ In dit notebook zitten delen waar ruimte is om code toe te voegen, maar waarbij 
 In een latere opdracht moet je terug naar die cell en de juiste code toevoegen.
 ```
 
-
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
 ```
 
-
-```python
+```python tags=["NB2_init"]
 # Maken van de ParticleClass
 
 class ParticleClass:
@@ -668,8 +656,7 @@ class ParticleClass:
         return 1/2 * self.m * np.dot(self.v, self.v)
 ```
 
-
-```python
+```python tags=["NB2_init"]
 # Aanmaken van de randvoorwaarden en initiele condities
 Box_size_0 = 10
 Box_length_0 = Box_size_0/2
@@ -705,10 +692,10 @@ Voeg voor deze regel goede metadata toe.
 Eerst worden er 40 kleine deeltjes (m = 1.0) aangemaakt in de for loop. Vervolgens wordt een deeltje aangemaakt met een massa van m=20.0, welke een zwaarder deeltje simuleert.
 ```
 
+
 Er is een doos vol met deeltjes op willekeurige positie aangemaakt.
 We willen kijken waar de deeltjes zijn terechtgekomen.
 Hieronder staat dit weergegeven. 
-
 
 
 
@@ -745,7 +732,6 @@ plt.arrow plot niet alleen de positie van de deeltjes (particle_object.r[i] voor
 ```
 
 We gaan nu de functies van de simulatie weer aanroepen:
-
 
 ```python
 # Het bepalen of er een botsing plaats vindt
@@ -785,7 +771,6 @@ def handle_collisions(particles):
 
 In onderstaande code geven we de code voor de simulatie en volgen we de positie van het zware deeltje. 
 
-
 ```python
 # tracken van het zware deeltje
 track_x = []
@@ -814,8 +799,7 @@ plt.ylabel("Track y")
 plt.show()
 ```
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["remove-input", "remove-output"]
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 from IPython.display import HTML
@@ -923,12 +907,6 @@ Het lichtere deeltje heeft een langer traject dan het grotere deeltje (gevolgd t
 Positie en traject het zware en lichte deeltje schuift, met als gevolg dat de botsing ofwel verplaatst wordt ofwel niet plaats vindt
 ```
 
-**Wat zijn overeenkomsten en verschillen tussen de beweging van de twee deeltjes?**  
-Het lichtere deeltje heeft een langer traject dan het grotere deeltje (gevolgd tweede wet van Newton). Beide deeltjes volgen een willekeurige pad.
-
-**Wat valt je op als je de simulatie een aantal keer runt?**  
-Positie en traject het zware en lichte deeltje schuift, met als gevolg dat de botsing ofwel verplaatst wordt ofwel niet plaats vindt
-```
 
 We zouden gevoel willen krijgen voor het aantal botsingen dat per tijdseenheid plaatsvindt. 
 Elke keer dat er een botsing plaatsvindt, zou de counter met 1 omhoog moeten gaan.
@@ -938,7 +916,6 @@ Idealiter wordt het aantal botsingen opgeslagen in een array zodat je het aantal
 Pas bovenstaand idee toe in de eerder gemaakte code.
 Plot hieronder het aantal botsingen als functie van de tijd.
 ```
-
 
 ```python
 print(botsingen)
@@ -1010,7 +987,6 @@ We kunnen twee "groepen" van deeltjes aanmaken, elk  met een andere massa. Als w
 ### YOUR CODE HERE ###
 
 ```
-
 
 ```python
 

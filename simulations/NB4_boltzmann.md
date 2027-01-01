@@ -24,8 +24,7 @@ Zie voor de verdere inhoudelijke achtergrond de [Feynman lectures on Physics](ht
 Eerst nemen we de pakketten van Python en de constanten voor de simulatie over. 
 <!-- #endregion -->
 
-
-```python
+```python tags=["NB4_init_1"]
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
@@ -40,8 +39,7 @@ DT = 0.1 * RADIUS / V_0        # Tijdstap om geen botsing te missen
 
 Dan maken we weer gebruik van de klasse voor het deeltje:
 
-
-```python
+```python tags=["NB4_init_2"]
 class ParticleClass:
     def __init__(self, m, v, r, R):
         """ maakt een deeltje (constructor) """
@@ -84,8 +82,7 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
 
 En we laten de deeltjes met de wanden botsen, zodat er sprake is van een druk en een temperatuur in een gesloten volume.
 
-
-```python
+```python tags=["NB4_init_3"]
 def box_collision(particle: ParticleClass):
     ''' botsing met harde wanden '''
     if abs(particle.r[0]) + particle.R > BOX_SIZE_0/2: 
@@ -100,8 +97,7 @@ def box_collision(particle: ParticleClass):
 
 Waarbij we al deze functies uitvoeren en samennemen over een lijst met deeltjes:
 
-
-```python
+```python tags=["NB4_init_4"]
 def create_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes  in lijst """
     particles.clear()
@@ -165,8 +161,7 @@ Dit beginsel is heel belangrijk voor de thermodynamica en stelt dat de energie i
 Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes een beginsnelheid `V_0` volledig in de verticale richting geeft. Laat de regel `particles.clear()` staan. Deze zorgt ervoor dat je de lijst eerst leegmaakt als je een nieuwe beginsituatie wilt creëren en de variabele al eerder is aangemaakt. 
 ```
 
-
-```python
+```python tags=["NB4_uniform_particles"]
 # jouw antwoord
 
 def create_uniform_particles(particles):
@@ -180,13 +175,13 @@ def create_uniform_particles(particles):
         
 ```
 
+
 ```{exercise}
 :label: ex-boltzmann-2
 Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in de $x-$ en de $y-$richting als functie van tijd. Neem zoveel tijdstappen als dat er in principe nodig zijn om de deeltjes twee keer de lengte van het volume af te laten leggen. 
 ```
 
-
-```python
+```python tags=["NB4_numsteps"]
 # Jouw antwoord
 particles = [] 
 num_steps = 0
@@ -220,20 +215,17 @@ plt.ylabel("Totale kinetische energie (J)")
 plt.show()
 ```
 
-
-    
-![png](NB4_boltzmann_files/NB4_boltzmann_13_0.png)
-    
-
-
+<!-- #region tags=[] -->
 Aan het resultaat van je simulatie kan je zien dat de deeltjes zich inderdaad gedragen volgens equipartitiebeginsel. Afwijkingen van het gemiddelde zijn het gevolg van de statistiek en worden voor grotere aantallen deeltjes relatief kleiner. 
+<!-- #endregion -->
 
+<!-- #region tags=[] -->
 ## De snelheidsverdeling
 
 In het vorige werkblad hebben we al gezien dat er een relatie is tussen de snelheid van de deeltjes en de temperatuur. Je kan hierdoor al vermoeden dat de snelheid van de deeltjes wordt gegeven door een verdeling die van de temperatuur afhangt. De vraag is dus of we deze functie kunnen vinden.  
 
 Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de functie histogram van python. Laten we daarom een simulatie draaien waarin we vanuit een willekeurige beginsituatie 100 tijdstappen zetten en daarna de snelheidsverdeling plotten:
-
+<!-- #endregion -->
 
 ```python tags=[]
 particles = []
@@ -249,7 +241,7 @@ plt.figure()
 plt.xlabel('Speed')
 plt.ylabel('Count')
 
-plt.hist(speeds, bins=10, fill=True, density=True)
+plt.hist(speeds, bins=10, fill='True', density=True)
 
 plt.show()
 
@@ -261,8 +253,7 @@ Als je de simulatie hierboven een aantal keer uitvoert, dan zal je zien dat de s
 
 Door de simulatie een aantal keer te draaien zie je dat de verdeling al een stuk stabieler wordt. 
 
-
-```python
+```python tags=["NB4_init"]
 particles = []
 num_bins = 10
 tot_counts = np.zeros(num_bins, dtype=float)
@@ -290,6 +281,7 @@ In de vorige opdracht gebruikten we `plt.hist()` waar we nu `plt.stairs()` gebru
 ```
 
 
+
 ### De mathematische vorm van de snelheidsverdeling
 
 De meest algemene vorm van de snelheidsverdeling heeft de vorm $f_{2D}(\vec{v})$. Dat wil zeggen dat er bij elke unieke combinatie van $x$ en $y$-component van de snelheid een specifieke kans hoort. We weten echter al dat dit niet het geval kan zijn. De natuur heeft helemaal geen voorkeur voor richting en wij kunnen zelf kiezen hoe ons assenstelsel georiënteerd is. De kans is dus alleen afhankelijk van de modulus van de snelheid en onafhankelijk van de richting. We kunnen de verdeling daarom weergeven als $f_{2D}(v)$ (zonder pijl voor de vector). 
@@ -299,6 +291,7 @@ We kunnen de verdeling nog scherper definiëren door te stellen dat de component
 $$
     f_{2D}(v)=f(v_x)f(v_y)
 $$
+
 
 Laten we nu de snelheidsverdeling beschouwen langs een willekeurige richting $r$, die een lineaire combinatie van de $x$- en $y$-richting is. Omdat dit een deelverzameling is van de twee-dimensionale snelheidsverdeling moet bovenstaande relatie hiervoor nog steeds gelden. Om de vorm van deze functie te vinden stellen we nu een differentiaalvergelijking op door te differentiëren naar $v_x$:
 
@@ -318,11 +311,13 @@ $$
     \frac{v_x}{v_r}\left(\frac{\partial f(v_r)}{\partial v_r}\right)=f(v_y) \frac{df(v_x)}{dv_x}
 $$
 
+
 Om deze differentiaalvergelijking op te lossen willen we een scheiding van variabelen toepassen. Daarvoor willen we eerst af van de variabele $v_y$. Dat kan door de vergelijking te delen door $f(v_r)=f(v_x)f(v_y)$ en de $v_x$ naar de andere kant te brengen:
 
 $$
     \frac{1}{v_r f(v_r)}\left(\frac{\partial f(v_r)}{\partial v_r}\right)=\frac{1}{v_x f(v_x)} \frac{df(v_x)}{dv_x}
 $$
+
 
 Je kan precies dezelfde redenering ook opzetten vanuit de $y$-coördinaat in plaats van de $x$-coördinaat. De termen die je hier gevonden hebt zijn daarmee functies van verschillende en onderling onafhankelijke variabelen die toch hetzelfde antwoord geven. Ze moeten daarom constant zijn. Die constante noemen we $-2\alpha$ omdat dit de formules verderop vereenvoudigt:
 
@@ -330,11 +325,13 @@ $$
     \frac{1}{v_r f(v_r)}\left(\frac{\partial f(v_r)}{\partial v_r}\right)=\frac{1}{v_x f(v_x)} \frac{df(v_x)}{dv_x}=\frac{1}{v_y f(v_y)} \frac{df(v_y)}{dv_y} = -2\alpha
 $$
 
+
 Misschien herken je hier al de vorm die $f(v_x)$ moet hebben om hieraan te voldoen, maar om dit makkelijker te maken, kunnen we de vergelijking een beetje herschrijven:
 
 $$
     \frac{df(v_x)}{f(v_x)}=-2\alpha v_x dv_x
 $$
+
 
 We kunnen beide zijden nu rustig integreren, zodat de oplossing wordt gegeven door:
 
@@ -342,17 +339,20 @@ $$
     f(v_x)=A \exp\left(-\alpha v_x^2\right)
 $$
 
+
 Bij het vak Multivariabele Analyse zal je deze integraal ook tegenkomen. Daar wordt bewezen dat de integraal onder deze functie precies "1" is als (we zeggen ook wel: de functie is _genormaliseerd_):
 
 $$
     A = \sqrt{\frac{\alpha}{\pi}}
 $$
 
+
 Om ook de waarde van $\alpha$ te bepalen, kunnen we nu eisen dat deze formule de juiste waarde moet geven voor het gemiddelde van het kwadraat van de snelheid in de $x$-richting:
 
 $$
     \left< v_x^2 \right> = \frac{kT}{m} = \sqrt{\frac{\alpha}{\pi}} \int_{-\infty}^{\infty} v_x^2 \exp\left(-\alpha v_x^2\right)dv_x
 $$
+
 
 Partieel integreren levert op:
 
@@ -366,6 +366,7 @@ $$
     f_{2D}(v_x,v_y)=f(v_x)f(v_y)=\frac{m}{2\pi kT} \exp\left( -\frac{m(v_x^2+v_y^2)}{2kT} \right)
 $$
 
+
 Om hieruit de snelheidsverdeling $f_{2D}(v)$ te bepalen, moeten we nog een extra stap nemen. Het aantal combinaties van $v_x$ en $v_y$ dat overeenkomt met de snelheid $v$ is namelijk afhankelijk van $v$. Dit wordt gegeven door de cirkelomtrek met middelpunt $(v_x=0,v_y=0)$ en straal $v$. Zodoende is de snelheidsverdeling voor de modus van de snelheid gegeven door:
 
 $$
@@ -378,8 +379,7 @@ $$
 Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de temperatuur. LET OP: De variabele `bins` die hierboven is gebruikt, geeft de grenzen weer van de bins. Het aantal elementen in de array `norm_counts` bevat dus een element minder dan het array `bins`. Voor het fitten moet je gebruik maken van de centrale snelheidswaardes van de bins.  
 ```
 
-
-```python
+```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
 from scipy.constants import k as k_B
 
@@ -437,34 +437,6 @@ print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden lig
 
 ```
 
-
-
-
-    [<matplotlib.lines.Line2D at 0x1f0d1767770>]
-
-
-
-
-    
-![png](NB4_boltzmann_files/NB4_boltzmann_30_1.png)
-    
-
-
-
-```python
-print(f"De theoretische waarde is {T_theorie:.3e} K")
-print(f"De berekende waarde is {T:.3e} K")
-
-print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.")
-
-
-```
-
-    De theoretische waarde is 3.621e+22 K
-    De berekende waarde is 3.508e+22 K
-    De afwijking is 3.1%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.
-    
-
 ```{exercise}
 :label: ex-boltzmann-4
 Controleer of de temperatuur van de verdeling klopt met je verwachting en overeenkomt met de constanten die je bovenaan hebt gekozen. Daarna kun je de opdracht pushen naar GitHub en een merge doen. Ga je voor excellent? Doe dan eerst onderstaande opdracht.
@@ -481,7 +453,6 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 - Bedenk zelf een interessante uitbreiding.
 ```
 
-
-```python
+```python tags=["NB4_excellent"]
 
 ```
