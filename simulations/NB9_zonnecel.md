@@ -127,6 +127,29 @@ Bedenk welke waarde van N je moet nemen voor een eerlijk vergelijk.
 Vergelijk beide resultaten met de verwachte uitkomst gegeven als vergelijking [](#eq:Et).
 ```
 
+```{solution} ex_Riemann
+**Klad**: voor de benadering van de bins aan de rechterkant geldt: $x_i = a+i\Delta x$
+
+$\Delta \lambda_0 = 10 \mathrm{ nm}$
+Aantal stappen: $N= 300$
+
+$\Delta \lambda_0 = \frac{b-a}{N}$ waarbij $a = 0 \Rightarrow 10 \mathrm{ nm} = \frac{b}{300} \Rightarrow b = 3000 \mathrm{ nm}$ 
+
+$x_i^{*} = \lambda_i = i \cdot 10 \mathrm{ nm}$
+
+$S_{n} = \sum_{i=1}^{n} f(x_{i}^{*}) \cdot \Delta x $
+
+$E_T \approx 2\pi h c^2 \sum_{i=1}^{300} \frac{1}{\lambda_i^5 \left( e^{\frac{hc}{\lambda_i k T}} - 1 \right)} \Delta\lambda_0$
+
+Voor het bepalen van de juiste $N$ bij de tweede benadering geldt: 
+
+$$\Delta \lambda_0 = 3 \mathrm{ nm} = \frac{3000}{N} \Rightarrow N = \frac{3000 \mathrm{nm}}{3 \mathrm{nm}} = 1000 $$
+
+**Vergelijking met de theoretische waarde**
+
+Vergeleken met de theoretische verwachting uit vergelijking (2) ($E_T = \sigma T^4 \approx 6,42 \cdot 10^7\text{ W/m}^2$) ligt de benadering ongeveer $1,27 \cdot 10^6\text{ W/m}^2$ lager. Dit is een afwijking van slechts $\approx 2\%$. Dit kleine verschil wordt veroorzaakt doordat de theoretische formule de straling over alle golflengtes tot oneindig ($\infty$) meeneemt, terwijl onze Riemannsom wordt afgekapt bij $3000\text{ nm}$ en de langgolvige infraroodstraling daarboven dus mist.
+```
+
 ```python tags=["NB9_E_T"]
 import numpy as np
 import matplotlib.pyplot as plt
@@ -137,12 +160,34 @@ c = 2.998e8 # speed of light (m/s)
 k = 1.381e-23 # Boltzmann constant (J/K)
 T = 5800
 a = h * c / (k * T) # vereenvoudiging van de som
+pi = np.pi
+delta_l0 = 10e-9 #in meters
+sigma = 5.670e-8 #W/(m**2K**4)
+N = 300
 
+E_theoretisch = sigma * T**4
 # Functie
 
 def E_T(l0, N):
     E = 0 
-### YOUR CODE HERE ###
+    for i in range(1,N+1):
+        l_i = i * l0
+        E += l0/((l_i)**5 * (np.exp(a/(l_i)) -1))
+    E = E*2*pi*h*c**2
+    return E
+
+E_T_1 = E_T(delta_l0,N)
+print(f"De benadering van de energie met N = {N}, l0 = {delta_l0} m en T = {T} K geeft: E_T = {E_T_1:.2e} W/m^2")
+print(f"Het verschil met de totale energie (theoretisch) is {E_theoretisch -E_T_1:.2e} W/m^2 ")
+
+delta_l0_2 = 3e-9 # in meters
+N_2 = 1000
+E_T_2 = E_T(delta_l0_2,N_2)
+
+print(f"De benadering van de energie met N = {N_2}, l0 = {delta_l0_2} m en T = {T} K geeft: E_T = {E_T_2:.2e} W/m^2")
+print(f"Het verschil met de totale energie (theoretisch) is {E_theoretisch -E_T_2:.2e} W/m^2 ")
+
+
 ```
 
 ## Bepaling optimale bandgap-energie van een fotovoltaïsche zonnecel
