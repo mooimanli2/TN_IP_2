@@ -1,3 +1,4 @@
+<!-- #region tags=[] -->
 # NB 3: Druk, temperatuur en energie
 
 ```{warning}
@@ -26,6 +27,7 @@ Bij het maken van deze module kun je de Feynman lectures on Physics erg goed geb
 ## Laden van alle code die we al ontwikkeld hebben
 
 Eerst roepen we de juiste pakketten van Python aan en bepalen we de waardes van de constanten van onze simulatie.
+<!-- #endregion -->
 <!-- #endregion -->
 
 ```python tags=["NB3_init"]
@@ -228,6 +230,9 @@ De temperatuur komt nu uit op een gigantische waarde, maar dat komt omdat massa 
 ```python tags=["NB3_tempfun"]
 k = 1.380649e-23 #constante van Boltzmann
 f = 2 #aantal dimensies
+
+particles = []
+create_particles(particles)
 
 def temperature(particles) -> float:
     temp = 0.0 

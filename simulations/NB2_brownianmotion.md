@@ -1,4 +1,6 @@
+<!-- #region editable=true slideshow={"slide_type": ""} tags=[] -->
 # NB 2: Brownian motion
+<!-- #endregion -->
 
 
 ```python
@@ -29,6 +31,7 @@ Voor het maken van een simulatie van gasmoleculen in een gesloten volume zal je 
 Alhoewel het interessant is om steeds een animatie te maken van de beweging van de deeltjes, vraagt dit veel rekentijd. Je kan ook regelmatig een plot maken om te controleren of het programma werkt zoals je verwacht.
 ```
 
+<!-- #region editable=true slideshow={"slide_type": ""} tags=[] -->
 ### De initiële condities
 
 In onze simulatie gaan we uit van een aantal aannames. Bij deze aannames wil je dat de simulatie een voorspellende waarde heeft voor een reëel systeem, maar ook dat de benodigde rekenkracht voor het uitvoeren van de simulatie op te brengen is. We kiezen daarom voor de volgende condities:
@@ -117,9 +120,9 @@ Bekijk de waarde van `DT`. Hoe zorgt deze waaarde ervoor dat het onwaarschijnlij
 ```
 
 Onze simulatie modelleert dus een klein systeem zonder rekening te houden met de kracht tussen de luchtmoleculen. Je zult zien dat we toch al behoorlijk wat van de processor vragen om deze berekeningen te doen. Om een meer realistische modelsimulatie te maken is daarom een serieuze uitdaging, die veel wiskunde en programmeerervaring vraagt. Op dit ogenblik wordt dit bijvoorbeeld gevraagd bij een van de eerste opdrachten van het vak 'Computational Physics' van de master Applied Physics. 
+<!-- #endregion -->
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 BOX_SIZE_0 = 10                # Hoogte en lengte startvolume
 N = 40                         # Aantal deeltjes
 V_0 = 1                        # Startsnelheid van deeltjes
@@ -267,8 +270,7 @@ De deeltjes zijn uniform verdeeld over de box, omdat de positie wordt gekozen mi
 
 ```
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_init"]
 def create_particles(particles):
     ''' Leegmaken en opnieuw aanmaken van deeltjes '''
     particles.clear
@@ -339,8 +341,7 @@ def take_time_step(particles):
 
 Zoals aangegeven, kunnen we een animatie maken van de positie en snelheid als functie van de tijd, maar we kunnen ook het eindresultaat tonen en interpreteren:
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=[]
 particles = []
 create_particles(particles)
 for i in range(100):
@@ -364,10 +365,10 @@ plt.show()
 
 Zoals gezegd: het kost veel meer rekenkracht om een animatie te maken over de tijd. Soms kan het wel helpen om te zien of de simulatie aan alle verwachtingen voldoet. 
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_ex7"]
 from matplotlib.animation import FuncAnimation
 from IPython.display import HTML
+import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
 ax.set_xlabel('x')
@@ -399,8 +400,7 @@ Om te controleren of onze code werkt passen we nu de code aan.
 Voeg aan de simulatie een regel toe die voor elke tijdstap bepaalt wat de totale kinetische energie is voor alle deeltjes en neem deze waarde op in een array die bij elke tijdstap met één element groeit in lengte. Maak vervolgens een plot van de totale kinetische energie als functie van de tijd gedurende een simulatie van 100 tijdstappen.
 ```
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_ex7"]
 # plotten van kinetische energie als functie van tijd
 #%matplotlib inline
 
@@ -433,6 +433,14 @@ Als je heel nauwkeurig naar de waarde voor de totale kinetische energie kijkt, d
 
 ```{solution} ex-recap-8
 De afwijkingen zijn te zien vanaf een schaal van 20 $\pm 1 \cdot 10^{-13} J$. Python gebruikt voor float de IEEE 754-standaard (de internationale standaard voor double precision floating-point getallen). Een 64-bit float gebruikt 52 bits voor het getal achter de komma. De episilon $\epsilon$ (het laagste getal dat je bij 1 kunt optellen, waarbij 1 + $\epsilon$ > 1) is gelijk aan $\frac{1}{2^{52}} \approx 2{,}22 \cdot 10^{-16}$.
+
+20 ligt tussen $2^4 en 2^5$.
+
+Stapgrootte rond $2^4 \cdot \epsilon \approx 3{,}55 \cdot 10^{-15}$
+
+Voor 40 deeltjes geldt:
+$40 \cdot 3{,}55 \cdot 10^{-15} \approx 1{,}4 \cdot 10^{-13}$. Dit is in de ordergrootte van de gevonden afwijking. 
+```
 
 20 ligt tussen $2^4 en 2^5$.
 
@@ -482,7 +490,6 @@ Zoals hieronder te zien is, lijken de linker en rechter deeltjes tegelijkertijd 
 Zie hieronder.
 
 ```
-
 
 ```python
 def handle_collisions(particles):
@@ -916,6 +923,13 @@ Het lichtere deeltje heeft een langer traject dan het grotere deeltje (gevolgd t
 Positie en traject het zware en lichte deeltje schuift, met als gevolg dat de botsing ofwel verplaatst wordt ofwel niet plaats vindt
 ```
 
+**Wat zijn overeenkomsten en verschillen tussen de beweging van de twee deeltjes?**  
+Het lichtere deeltje heeft een langer traject dan het grotere deeltje (gevolgd tweede wet van Newton). Beide deeltjes volgen een willekeurige pad.
+
+**Wat valt je op als je de simulatie een aantal keer runt?**  
+Positie en traject het zware en lichte deeltje schuift, met als gevolg dat de botsing ofwel verplaatst wordt ofwel niet plaats vindt
+```
+
 We zouden gevoel willen krijgen voor het aantal botsingen dat per tijdseenheid plaatsvindt. 
 Elke keer dat er een botsing plaatsvindt, zou de counter met 1 omhoog moeten gaan.
 Idealiter wordt het aantal botsingen opgeslagen in een array zodat je het aantal botsingen als functie van de tijd kunt weergeven.
@@ -975,12 +989,12 @@ Maar voor een histogram hebben we veel deeltjes nodig.
 ```
 
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=["NB2_brownian_distance_histogram"]
 ### YOUR CODE HERE ###
 
 ```
 
+<!-- #region editable=true slideshow={"slide_type": ""} tags=[] -->
 En nu we toch bezig zijn met twee verschillende deeltjes.... 
 
 We kunnen twee "groepen" van deeltjes aanmaken, elk  met een andere massa. Als we dan de zwaartekracht aan zetten, dan zouden we verwachten dat de lichtere deeltjes boven komen "drijven".
@@ -990,9 +1004,9 @@ We kunnen twee "groepen" van deeltjes aanmaken, elk  met een andere massa. Als w
 - verdubbel het totaal aantal deeltjes
 - zet een artificieel grote zwaartekracht aan
 ```
+<!-- #endregion -->
 
-
-```python
+```python editable=true slideshow={"slide_type": ""} tags=[]
 ### YOUR CODE HERE ###
 
 ```

@@ -1,3 +1,4 @@
+<!-- #region tags=[] -->
 #  NB 4: De Maxwell-Boltzmann snelheidsverdeling
 
 ```{warning}
@@ -21,6 +22,7 @@ Zie voor de verdere inhoudelijke achtergrond de [Feynman lectures on Physics](ht
 ## Laden van eerdere code
 
 Eerst nemen we de pakketten van Python en de constanten voor de simulatie over. 
+<!-- #endregion -->
 
 
 ```python
@@ -134,8 +136,7 @@ def take_time_step(particles):
 
 Zoals we inmiddels gewend zijn draaien we eerst een korte simulatie om te verifiëren of alle code correct is overgenomen:
 
-
-```python
+```python tags=["NB4_uniform_particles"]
 particles = []
 create_particles(particles)
 for i in range(100):
@@ -234,7 +235,7 @@ In het vorige werkblad hebben we al gezien dat er een relatie is tussen de snelh
 Om de snelheidsverdeling van de deeltjes te bepalen kan je gebruik maken van de functie histogram van python. Laten we daarom een simulatie draaien waarin we vanuit een willekeurige beginsituatie 100 tijdstappen zetten en daarna de snelheidsverdeling plotten:
 
 
-```python
+```python tags=[]
 particles = []
 
 create_uniform_particles(particles)
@@ -425,6 +426,15 @@ y_fit = maxwell2d(x_fit,*val)
 
 plt.stairs(norm_counts, bins, fill=True)
 plt.plot(x_fit,y_fit)
+```
+
+```python
+print(f"De theoretische waarde is {T_theorie:.3e} K")
+print(f"De berekende waarde is {T:.3e} K")
+
+print(f"De afwijking is {np.abs(T-T_theorie)/T_theorie*100:.1f}%. De waarden liggen niet heel dicht bij elkaar, maar dat komt mogelijk doordat het aantal deeltjes beperkt is.")
+
+
 ```
 
 

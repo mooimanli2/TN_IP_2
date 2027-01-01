@@ -40,6 +40,7 @@ DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
 V_PISTON_0 = -0.02 * V_0     # Startsnelheid van zuiger 
 # (negatief betekent zowel links als rechts naar binnen gericht)
 k_B = 1.38E-23               # constante van Boltzmann in J/K
+f = 2                        # aantal dimensies
 ```
 
 En maken we daarnaast ook gebruik van een klasse die het gedrag van deeltjes omschrijft:
@@ -85,6 +86,16 @@ def particle_collision(p1: ParticleClass, p2: ParticleClass):
     # Botsing oplossen volgens elastische botsing in 2D
     p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
     p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
+
+def velocity(T_wand,T_gas,v_voor):
+    v_na = 0
+    if T_wand == np.abs(T_wand): #ervan uitgaande dat 0 ook als positief getal kan worden beschouwd 
+        v_na = np.sqrt(T_wand/T_gas)*v_voor
+    else: 
+        v_na = v_voor 
+    return v_na 
+
+
 ```
 
 ## Het beheersvolume
@@ -137,14 +148,50 @@ class ControlVolume:
                     particle_collision(self.particles[i], self.particles[j])
 
     def piston_collision(self, particle: ParticleClass) -> None:
+        delta_p = 0
         """ verzorgen van botsingen met wand links en rechts, die als zuiger kunnen bewegen """
-        # plaats hier de code van `left_right_collision uit werkboek 5 en pas deze aan zodat deze werkt in de klasse
-
+        if particle.r[0] > self.length/2 - particle.R: #rechterwand
+            v_oud = particle.v[0]
+            particle.v[0] = -particle.v[0] + 2*self.v_piston
+            particle.r[0] = self.length / 2 - particle.R
+            delta_p = particle.m * np.abs(v_oud - particle.v[0])
+            self._impulse_out += delta_p
+            self._work += self.v_piston * delta_p
+            # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
+        elif particle.r[0] < -self.length/2 + particle.R: #linkerwand
+            # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
+            ### YOUR CODE HERE ###
+            v_oud = particle.v[0]
+            particle.v[0] = -particle.v[0] - 2*self.v_piston #particle beweegt de negatieve richting op, v_piston is negatief, maar beweegt de pos. richting op dus staat er een min voor om dit positief te maken
+            particle.r[0] = -self.length / 2 + particle.R
+            delta_p = particle.m * np.abs(v_oud - particle.v[0])
+            self._impulse_out += delta_p
+            self._work += self.v_piston * delta_p
 
     def thermostat_collision(self, particle: ParticleClass) -> None:
         """ verzorgen van botsingen met wand boven en onder, die als thermostaat kunnen werken """
-        # plaats hier de code van `top_down_collision` uit werkboek 6 en pas deze aan zodat deze werkt in de klasse
-        ### YOUR CODE HERE ###
+        if particle.r[1] > self.height/2 - particle.R:
+            v_voor = particle.v.copy()
+            kin_voor = particle.kin_energy
+            particle.r[1] = self.height/2 - particle.R
+            particle.v[1] *= -1
+            v_na = velocity(self.set_temp,self.temperature,particle.v)
+            particle.v = v_na
+            kin_na = particle.kin_energy
+            self._impulse_out += particle.m * np.abs(v_voor[1] - v_na[1])
+            self._heat += (kin_na - kin_voor)
+            
+        elif particle.r[1] < -self.height/2 + particle.R:
+            v_voor = particle.v.copy()
+            kin_voor = particle.kin_energy
+            particle.r[1] = -self.height/2 + particle.R
+            particle.v[1] *= -1
+            v_na = velocity(self.set_temp,self.temperature,particle.v)
+            particle.v = v_na
+            kin_na = particle.kin_energy
+            self._impulse_out += particle.m * np.abs(v_voor[1] - v_na[1])
+            self._heat += (kin_na - kin_voor)
+
 
     def handle_walls(self) -> None:
         """ verzorgen van alle botsingen met wanden en aanpassen waarde voor druk """
@@ -160,11 +207,13 @@ class ControlVolume:
             p.update_position()
         self.handle_collisions()
         self.handle_walls()  
-
+        
     @property
     def temperature(self) -> float:
         temp = 0.0
-        ### YOUR CODE HERE ###
+        for p in self.particles:
+            temp += ( p.m * np.sqrt(p.v[0]**2 + p.v[1]**2)**2 ) / ( f * k_B )
+        temp = temp / len(self.particles) #gemiddelde temp van het aantal deeltjes
         return temp   
 
     @property
@@ -199,8 +248,10 @@ num_steps = round(2/3 * BOX_SIZE_0 / (2 * -V_PISTON_0 * DT))
 volumes = np.zeros(num_steps, dtype=float)
 pressures = np.zeros(num_steps, dtype=float)
 temperatures = np.zeros(num_steps, dtype=float)
+T_0 = (1.0 * V_0**2) / (f * k_B) #Bepalen begintemperatuur
 
-cv = ControlVolume(BOX_SIZE_0, BOX_SIZE_0, 40, V_PISTON_0, 300)
+
+cv = ControlVolume(BOX_SIZE_0, BOX_SIZE_0, 100, V_PISTON_0, T_0)
 
 for i in range(num_steps):
     cv.take_time_step()
@@ -226,6 +277,12 @@ plt.show()
 Verifieer de uitkomst van deze testsimulatie en vergelijk de uitkomst met een vorig werkblad. Corrigeer de code als er vergissingen in zijn geslopen.
 ```
 
+```{solution} ex-entropy-02
+$P \propto \frac{1}{V}$, dit blijkt ook uit de linkergrafiek, want de druk neemt toe naarmate het volume afneemt.
+
+Bij een isotherm proces hoort temperatuur constant te zijn... **dit moet aangevuld worden**
+```
+
 
 ## Systeem van twee gekoppelde zuigers
 
@@ -247,7 +304,7 @@ Wil je het beeld geheel kloppend hebben, dan moet je je voorstellen dat de twee 
 Beide zuigerwanden verkleinen zo samen hetzelfde volume en maken het andere groter. 
 ```
 
-
+<!-- #region tags=[] -->
 ### Isotherme verplaatsing
 
 Als eerste kijken we naar het reversibele proces.
@@ -265,8 +322,9 @@ Waarom is het (idealiter) toch een reversibel proces?
 ```
 
 ```{solution} ex-entropy-03
-### YOUR CODE HERE ###
+??
 ```
+<!-- #endregion -->
 
 ```python tags=["NB8_5"]
 # runnen van de simulatie
@@ -329,7 +387,9 @@ Leg daarna ook uit waarom deze toename in temperatuur steeds sneller gaat voor g
 ```
 
 ```{solution} ex-entropy-04
-### YOUR CODE HERE ###
+Voor de snelheid van het deeltje geldt na iedere botsing: $v_{na} = 2V_{piston} - v_{deeltje,voor}$. Na de eerste botsing neemt de snelheid van een deeltje toe van 0.4 nm/ps naar $-0.02 \cdot 0.4 - 0.4 = -0.408$ nm/ps. Met iedere botsing loopt de snelheid van het deeltje nog verder op. 
+
+Voor de temperatuur geldt: $T \propto \langle v^2 \rangle $ waarbij T de temperatuur is in K en v de snelheid van het deeltje is in m/s. Bij een toename in snelheid van de deeltjes, loopt de temperatuur op evenredig met het kwadraat van de snelheid. Wanneer de zuiger uitwijkt ten opzichte van het midden, wordt een van de ruimten steeds kleiner, waardoor er aan de ene kant meer botsingen ontstaan met de piston ten opzichte van de andere kant. Dit is ook terug te zien in grafiek 2. De temperatuur is het laagst rond de 110. 
 ```
 
 
@@ -380,7 +440,13 @@ In de bovenstaande afleiding is gebruik gemaakt van de relatie $dU=-\delta W$. W
 ```
 
 ```{solution} ex-entropy-06
-### YOUR CODE HERE ###
+Volgens de eerste wet van de thermodynamica geldt de wet van behoud van energie voor warmtesystemen (in differentiaalvorm):
+
+d$U = \delta Q - \delta W $
+
+Omdat het systeem thermisch geïsoleerd is, is $\delta Q = 0$. De vergelijking wordt dan: 
+
+d$U = - \delta W$
 ```
 
 ```{exercise} theorie
@@ -582,8 +648,4 @@ We kunnen dit ook andersom zeggen: de hoeveelheid entropie die tijdens het proce
 
 ```{exercise}
 Klaar? Bekijk de twee versies, kies de beste en doe een `Pull Request` naar `Main`. Je partner reviewt de code, doet eventueel suggesties. Je partner is ook degene die uiteindelijke  de Pull Request goed keurt.
-```
-
-```python
-
 ```
