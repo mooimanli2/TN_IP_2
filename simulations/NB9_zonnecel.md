@@ -182,10 +182,10 @@ print(f"Het verschil met de totale energie (theoretisch) is {E_theoretisch -E_T_
 
 delta_l0_2 = 3e-9 # in meters
 N_2 = 1000
-E_T_2 = E_T(delta_l0_2,N_2)
+E_T_02 = E_T(delta_l0_2,N_2)
 
-print(f"De benadering van de energie met N = {N_2}, l0 = {delta_l0_2} m en T = {T} K geeft: E_T = {E_T_2:.2e} W/m^2")
-print(f"Het verschil met de totale energie (theoretisch) is {E_theoretisch -E_T_2:.2e} W/m^2 ")
+print(f"De benadering van de energie met N = {N_2}, l0 = {delta_l0_2} m en T = {T} K geeft: E_T = {E_T_02:.2e} W/m^2")
+print(f"Het verschil met de totale energie (theoretisch) is {E_theoretisch -E_T_02:.2e} W/m^2 ")
 
 
 ```
@@ -237,21 +237,71 @@ met $\lambda_i = i \cdot \Delta \lambda_0$.
 h = 6.626e-34 # Planck's constant (J·s)
 c = 2.998e8 # speed of light (m/s)
 k = 1.381e-23 # Boltzmann constant (J/K)
-T = 5800
+T = 5800 #Kelvin
 a = h * c / (k * T) # vereenvoudiging van de som
+delta_l0 = 10e-9 #meters 
+
+iteraties = 1000
+
+Eg_range = np.linspace(0.5,2,iteraties)*1.602e-19
+E_range = np.zeros(iteraties)
+
 
 def E_T_2(l0,  Eg):
-### YOUR CODE HERE ###
+    E = 0 
+    N_max = int(h*c / (Eg * l0))
+    for i in range(1,N_max+1):
+        l_i = i * l0
+        E += l0/((l_i)**4 * (np.exp(a/(l_i)) -1))
+    E = E*2*pi*c*Eg
+
+    return E
+
+for i in range(iteraties):
+    Eg = Eg_range[i]
+    E_range[i] = E_T_2(delta_l0,Eg)
+    
+    
+    
+
+    
 #Eg = 1.1eV
 Eg = 1.1*1.602*10**(-19)
+
 b_1 = E_T_2(10e-9, Eg)
 print(b_1)
+
+plt.figure()
+plt.plot(Eg_range/1.602e-19,E_range, ".")
+plt.xlabel("Bandgap energie (eV)")
+plt.ylabel(r"Energie zonnecel (W/m$^2$)")
+plt.title("Bandgap energie uitgezet tegen de energie van de zonnecel")
+plt.show()
+
 ```
 
 ```python tags=["NB9_optimum"]
 E_g = 1.602E-19 * np.linspace(0.5, 2, 1000)
-E_g_T = np.array([])
+E_g_T = np.zeros(1000)
 
-# jouw code hier
-print('Optimum bij', optimum, 'eV')
+delta_l0 = 10e-9 #meters 
+
+
+def E_T_2(l0,  Eg):
+    E = 0 
+    N_max = int(h*c / (Eg * l0))
+    for i in range(1,N_max+1):
+        l_i = i * l0
+        E += l0/((l_i)**4 * (np.exp(a/(l_i)) -1))
+    E = E*2*pi*c*Eg
+
+    return E
+
+for i in range(1000):
+    Eg = E_g[i]
+    E_g_T[i] = E_T_2(delta_l0,Eg)
+    
+optimum_index = np.argmax(E_g_T)
+optimum = E_g[optimum_index]/1.602E-19
+print(f'Optimum bij {optimum:.2f} eV')
 ```
